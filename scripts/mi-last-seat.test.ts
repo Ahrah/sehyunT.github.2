@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { MI_CONFIG, type MiRow, allSlots, lastSeatSlot, setExtraSlots } from '../src/lib/mockInterview';
+import { MI_CONFIG, type MiRow, allSlots, lastSeatSlot, setExtraSlots, isWaitlistClosed } from '../src/lib/mockInterview';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const code = fs.readFileSync(path.join(__dirname, '../apps-script/mock-interview/Code.gs'), 'utf-8');
@@ -19,9 +19,14 @@ const clone = <X,>(x: X): X => JSON.parse(JSON.stringify(x));
 
 setExtraSlots([]);
 gs.MI.EXTRA_SLOTS = [];
-const gated = new Set(MI_CONFIG.waitlistAtOpen as readonly string[]);
-const registrable = allSlots().filter((s) => !gated.has(`${s.date} ${s.time}`));
-assert.equal(registrable.length, 11, '정규 12타임 가운데 오픈 때부터 대기인 1타임(12/12 18:00)을 빼면 11타임');
+const waitOnly = new Set([
+  ...(MI_CONFIG.waitlistAtOpen as readonly string[]),
+  ...(MI_CONFIG.waitlistClosed as readonly string[]),
+]);
+const registrable = allSlots().filter((s) => !waitOnly.has(`${s.date} ${s.time}`));
+assert.equal(registrable.length, 9, '정규 12타임 가운데 오픈 때부터 대기 1타임(12/12 18:00)과 대기만 받는 2타임(12/13·12/20 18:00)을 빼면 9타임');
+assert.equal(isWaitlistClosed('2026-12-13', '18:00'), true);
+assert.equal(isWaitlistClosed('2026-12-20', '18:00'), true);
 
 let n = 0;
 const row = (date: string, time: string, status = '입금 대기'): MiRow =>
