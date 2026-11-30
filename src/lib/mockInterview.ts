@@ -28,6 +28,12 @@ export const MI_CONFIG = {
    */
   waitlistAtOpen: ['2026-12-12 18:00'] as readonly string[],
   waitlistReleaseCount: 2,
+  /**
+   * 정원 0처럼 대기만 받는 타임(세연님 11/30: 12/13 18시, 12/20 18시).
+   * 화면에는 '(대기)'로 보이고, 새 신청은 대기만 받습니다. 자리가 비지 않는 한 입금 대기로 올리지 않습니다.
+   * waitlistAtOpen 과 달리 대기 인원이 모여도 풀리지 않습니다. Code.gs MI.WAITLIST_CLOSED 와 같아야 합니다.
+   */
+  waitlistClosed: ['2026-12-13 18:00', '2026-12-20 18:00'] as readonly string[],
   fee: 80000,
   /** 신청 뒤 입금 기한 */
   payWindowMs: 60 * 60 * 1000,
@@ -192,7 +198,7 @@ export type SlotSummary = {
   capacity: number;
   left: number;
   waitlist: number;
-  /** 화면에 '(대기)'로 보일 타임(자리가 없거나, 대기가 있거나, 오픈 때부터 대기로 둔 타임) */
+  /** 화면에 '(대기)'로 보일 타임(자리가 없거나, 대기가 있거나, 오픈 때부터 대기로 둔 타임, 또는 대기만 받는 타임) */
   wait: boolean;
   closed: boolean;
 };
@@ -216,7 +222,7 @@ export function summarize(rows: readonly MiRow[], now: number): SlotSummary[] {
         capacity: MI_CONFIG.capacity,
         left,
         waitlist,
-        wait: left === 0 || waitlist > 0 || isGated(rows, date, time),
+        wait: left === 0 || waitlist > 0 || isGated(rows, date, time) || isWaitlistClosed(date, time),
         closed: now >= slotBookingClosesAt(date, time),
       });
     }
@@ -244,6 +250,11 @@ export function isGated(rows: readonly MiRow[], date: string, time: string): boo
   return waitlistOf(rows, date, time).length < MI_CONFIG.waitlistReleaseCount;
 }
 
+/** 정원 0처럼 대기만 받는 타임인지. Code.gs mi_isWaitlistClosed 와 같아야 합니다. */
+export function isWaitlistClosed(date: string, time: string): boolean {
+  return MI_CONFIG.waitlistClosed.includes(slotKey(date, time));
+}
+
 /**
  * 새 예약 신청의 상태를 정합니다.
  * 자리가 남아 있고 앞선 대기자가 없을 때만 입금 대기, 아니면 대기.
@@ -251,7 +262,7 @@ export function isGated(rows: readonly MiRow[], date: string, time: string): boo
 export function initialStatusFor(rows: readonly MiRow[], date: string, time: string): MiStatus {
   const full = heldCount(rows, date, time) >= MI_CONFIG.capacity;
   const queued = waitlistOf(rows, date, time).length > 0;
-  return full || queued || isGated(rows, date, time) ? MI_STATUS.waitlist : MI_STATUS.pending;
+  return full || queued || isGated(rows, date, time) || isWaitlistClosed(date, time) ? MI_STATUS.waitlist : MI_STATUS.pending;
 }
 
 export function newBookingRow(

@@ -29,6 +29,8 @@ var MI = {
   /** 오픈 때부터 '대기'로 보여 주는 타임. 대기가 WAITLIST_RELEASE_COUNT 명 모이면 대기 순서대로 입금 대기로 올립니다(src/lib/mockInterview.ts 와 같음). */
   WAITLIST_AT_OPEN: ['2026-12-12 18:00'],
   WAITLIST_RELEASE_COUNT: 2,
+  /** 정원 0처럼 대기만 받는 타임. 화면에는 '(대기)'로 보이고, 자리가 비지 않는 한 입금 대기로 올리지 않습니다(WAITLIST_AT_OPEN과 달리 대기 인원이 모여도 풀리지 않음). src/lib/mockInterview.ts waitlistClosed 와 같아야 합니다. */
+  WAITLIST_CLOSED: ['2026-12-13 18:00', '2026-12-20 18:00'],
   DUP_OTHER_NAME: '같은 휴대폰 번호로 이미 신청한 타임이 있습니다. 신청완료 화면의 확인 링크를 열거나 카카오톡 채널 \'입시는세연쌤\'으로 문의해 주세요.',
   BANK_ACCOUNT: '카카오뱅크 3333-38-6269721 (입시는세연쌤)',
   PAY_WINDOW_MS: 60 * 60 * 1000,
@@ -170,10 +172,14 @@ function mi_isGated(rows, date, time) {
   if (mi_slotRows(rows, date, time).some(function (r) { return r.holdStartedAt != null; })) return false;
   return mi_waitlistOf(rows, date, time).length < MI.WAITLIST_RELEASE_COUNT;
 }
+/** 정원 0처럼 대기만 받는 타임인지(src/lib/mockInterview.ts isWaitlistClosed 와 같음) */
+function mi_isWaitlistClosed(date, time) {
+  return MI.WAITLIST_CLOSED.indexOf(date + ' ' + time) >= 0;
+}
 function mi_initialStatus(rows, date, time) {
   var full = mi_heldCount(rows, date, time) >= MI.CAPACITY;
   var queued = mi_waitlistOf(rows, date, time).length > 0;
-  return (full || queued || mi_isGated(rows, date, time)) ? ST.waitlist : ST.pending;
+  return (full || queued || mi_isGated(rows, date, time) || mi_isWaitlistClosed(date, time)) ? ST.waitlist : ST.pending;
 }
 function mi_summarize(rows, now) {
   return mi_allSlots().map(function (s) {
@@ -182,7 +188,7 @@ function mi_summarize(rows, now) {
     var waitlist = mi_waitlistOf(rows, date, time).length;
     return {
       date: date, time: time, capacity: MI.CAPACITY, left: left, waitlist: waitlist,
-      wait: left === 0 || waitlist > 0 || mi_isGated(rows, date, time),
+      wait: left === 0 || waitlist > 0 || mi_isGated(rows, date, time) || mi_isWaitlistClosed(date, time),
       closed: now >= mi_bookingClosesAt(date, time)
     };
   });
@@ -1387,7 +1393,7 @@ if (typeof module !== 'undefined') {
     mi_waitlistOf: mi_waitlistOf, mi_payUnitKey: mi_payUnitKey, mi_decidePay: mi_decidePay, mi_payUnits: mi_payUnits, mi_toMs_: mi_toMs_, mi_validateExtraRequest: mi_validateExtraRequest,
     mi_wishDateOf: mi_wishDateOf, mi_wishTimeOf: mi_wishTimeOf,
     mi_extraRequestPurgeAt: mi_extraRequestPurgeAt, mi_parseDepositMail: mi_parseDepositMail, mi_matchDeposit: mi_matchDeposit,
-    EXTRA_REQ_COLS: EXTRA_REQ_COLS, mi_isGated: mi_isGated, mi_publicSlots: mi_publicSlots, mi_findActiveDuplicate: mi_findActiveDuplicate, mi_sameName_: mi_sameName_, MI_DUP_OTHER_NAME: MI.DUP_OTHER_NAME,
+    EXTRA_REQ_COLS: EXTRA_REQ_COLS, mi_isGated: mi_isGated, mi_isWaitlistClosed: mi_isWaitlistClosed, mi_publicSlots: mi_publicSlots, mi_findActiveDuplicate: mi_findActiveDuplicate, mi_sameName_: mi_sameName_, MI_DUP_OTHER_NAME: MI.DUP_OTHER_NAME,
     mi_view_: mi_view_, mi_tokenOk: mi_tokenOk, mi_docsExample: mi_docsExample, mi_promotionText: mi_promotionText, mi_confirmText: mi_confirmText, mi_oneLine: mi_oneLine,
     mi_smsMail: mi_smsMail, mi_smsQueue: mi_smsQueue, mi_sendSmsMails_: mi_sendSmsMails_, SCRIPT_OWNED: SCRIPT_OWNED,
     mi_allSlots: mi_allSlots, mi_isValidSlot: mi_isValidSlot, mi_adminCancel: mi_adminCancel, mi_openNoticeText: mi_openNoticeText,
