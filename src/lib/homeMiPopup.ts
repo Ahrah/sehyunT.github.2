@@ -1,6 +1,21 @@
 /** 이 시각(Asia/Seoul)이 지나면 홈 모의면접 팝업을 더 이상 띄우지 않습니다. */
 export const HOME_MI_POPUP_END_KST = '2026-12-20T23:59:00+09:00';
 
+/** 이 시각(Asia/Seoul, 12/11 00:00)부터 팝업 안내 문구가 다음 문구로 바뀝니다. */
+export const HOME_MI_POPUP_NOTICE_SWITCH_KST = '2026-12-11T00:00:00+09:00';
+
+/** 12/10(목) 안내 문구 */
+export const HOME_MI_POPUP_NOTICE_BEFORE = '12일·13일 모의면접 신청은 오늘 마감합니다.';
+/** 12/11(금)부터 안내 문구 */
+export const HOME_MI_POPUP_NOTICE_AFTER = '19일·20일 모의면접 신청은 16일에 마감합니다.';
+
+/** 12/11 00:00 KST 전이면 앞 문구, 그 뒤면 뒤 문구를 돌려줍니다. */
+export function homeMiPopupNotice(now = new Date()): string {
+  return now.getTime() < Date.parse(HOME_MI_POPUP_NOTICE_SWITCH_KST)
+    ? HOME_MI_POPUP_NOTICE_BEFORE
+    : HOME_MI_POPUP_NOTICE_AFTER;
+}
+
 export const HOME_MI_POPUP_HIDE_KEY = 'mi-popup-hide-date';
 export const HOME_MI_POPUP_SESSION_KEY = 'mi-popup-closed';
 
