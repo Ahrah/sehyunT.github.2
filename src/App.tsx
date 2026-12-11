@@ -89,19 +89,19 @@ const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpe
 
   return (
     <nav className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${scrolled ? 'border-b border-brand-ink/10 bg-brand-paper/95 py-3 backdrop-blur-xl' : 'bg-transparent py-5'}`}>
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-        <a href="#top" className="flex items-center gap-3">
-          <img src="/logo-mark.svg" alt="" className="h-10 w-10 object-contain" width={40} height={40} />
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12 max-[359px]:px-3">
+        <a href="#top" className="flex shrink-0 items-center gap-3 max-[359px]:gap-2">
+          <img src="/logo-mark.svg" alt="" className="h-10 w-10 object-contain max-[359px]:h-8 max-[359px]:w-8" width={40} height={40} />
           <div className="leading-none">
-            <strong className="block text-lg tracking-[-0.04em]">입시는세연쌤</strong>
-            <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.24em] text-brand-accent">Sehyun T Admissions</span>
+            <strong className="block whitespace-nowrap text-lg tracking-[-0.04em] max-[359px]:text-base">입시는세연쌤</strong>
+            <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.24em] text-brand-accent max-[359px]:tracking-[0.1em]">Sehyun T Admissions</span>
           </div>
         </a>
 
-        <div className="hidden items-center gap-6 xl:gap-8 lg:flex">
-          {links.map(([label, href]) => <a key={href} href={href} className="text-sm font-semibold text-brand-ink/70 hover:text-brand-ink">{label}</a>)}
-          <a href="/ebooks/" className="rounded-full bg-brand-accent px-3.5 py-1.5 text-sm font-black text-white hover:opacity-90">{BOOKS_LABEL}</a>
-          <a href={SITE.collabInquiryUrl} target="_blank" rel="noopener" className="text-xs font-medium text-brand-ink/45 hover:text-brand-ink/70">협업 문의</a>
+        <div className="hidden items-center gap-6 xl:gap-8 lg:flex lg:max-[1279px]:gap-4">
+          {links.map(([label, href]) => <a key={href} href={href} className="whitespace-nowrap text-sm font-semibold text-brand-ink/70 hover:text-brand-ink">{label}</a>)}
+          <a href="/ebooks/" className="whitespace-nowrap rounded-full bg-brand-accent px-3.5 py-1.5 text-sm font-black text-white hover:opacity-90">{BOOKS_LABEL}</a>
+          <a href={SITE.collabInquiryUrl} target="_blank" rel="noopener" className="whitespace-nowrap text-xs font-medium text-brand-ink/45 hover:text-brand-ink/70">협업 문의</a>
           {(user || previewMember) && (
             <button onClick={onOpenMyPage} aria-label={`장바구니 ${cartCount}권`} className="relative text-brand-ink/70 hover:text-brand-accent">
               <ShoppingBag size={19} />
@@ -117,18 +117,20 @@ const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpe
               {isAdmin && <button onClick={onOpenAdmin} className="text-xs font-black text-brand-accent">관리자</button>}
               <button onClick={logout} aria-label="로그아웃" className="text-brand-ink/50 hover:text-brand-accent"><LogOut size={17} /></button>
             </div>
-          ) : !previewMember && <button onClick={onOpenAuth} className="text-sm font-bold text-brand-ink/65 hover:text-brand-ink">로그인</button>}
-          <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer"><Button className="min-h-12 px-6">상담 신청 <ArrowUpRight size={16} /></Button></a>
+          ) : !previewMember && <button onClick={onOpenAuth} className="whitespace-nowrap text-sm font-bold text-brand-ink/65 hover:text-brand-ink">로그인</button>}
+          <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer"><Button className="min-h-12 whitespace-nowrap px-6 lg:max-[1279px]:px-5">상담 신청 <ArrowUpRight size={16} /></Button></a>
+          <a href="/mock-interview/" className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full bg-brand-ink px-6 text-sm font-bold text-white transition-colors hover:bg-brand-accent lg:max-[1279px]:px-5">모의면접 신청</a>
         </div>
 
-        <div className="flex items-center gap-3 lg:hidden">
+        <div className="flex items-center gap-2 sm:gap-3 lg:hidden max-[359px]:gap-1.5">
+          <a href="/mock-interview/" className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full bg-brand-ink px-3.5 text-[13px] font-bold text-white transition-colors hover:bg-brand-accent sm:px-4 sm:text-sm max-[359px]:px-2 max-[359px]:text-[12px]">모의면접 신청</a>
           {(user || previewMember) && (
             <button onClick={onOpenMyPage} aria-label={`장바구니 ${cartCount}권`} className="relative grid h-11 w-11 place-items-center rounded-full border border-brand-ink/15">
               <ShoppingBag size={19} />
               {cartCount > 0 && <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-brand-accent px-1 text-[10px] font-black text-white">{cartCount}</span>}
             </button>
           )}
-          <button onClick={() => setIsMenuOpen(true)} aria-label="메뉴 열기" className="grid h-11 w-11 place-items-center rounded-full border border-brand-ink/15"><Menu size={21} /></button>
+          <button onClick={() => setIsMenuOpen(true)} aria-label="메뉴 열기" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-brand-ink/15 max-[359px]:h-10 max-[359px]:w-10"><Menu size={21} /></button>
         </div>
       </div>
 

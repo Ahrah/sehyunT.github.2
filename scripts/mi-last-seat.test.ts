@@ -24,7 +24,7 @@ const waitOnly = new Set([
   ...(MI_CONFIG.waitlistClosed as readonly string[]),
 ]);
 const registrable = allSlots().filter((s) => !waitOnly.has(`${s.date} ${s.time}`));
-assert.equal(registrable.length, 6, '정규 12타임 가운데 대기만 받는 6타임(12/12 16:00·17:00·18:00, 12/13 18:00, 12/20 17:00·18:00)을 빼면 6타임');
+assert.equal(registrable.length, 5, '정규 12타임 가운데 대기만 받는 7타임(12/12 16:00·17:00·18:00, 12/13 18:00, 12/19 17:00, 12/20 17:00·18:00)을 빼면 5타임');
 assert.equal(isWaitlistClosed('2026-12-13', '18:00'), true);
 assert.equal(isWaitlistClosed('2026-12-20', '17:00'), true);
 assert.equal(isWaitlistClosed('2026-12-20', '18:00'), true);

@@ -81,7 +81,7 @@ let s = summarize(rows, open).find((x) => x.date === '2026-12-13' && x.time === 
 assert.equal(s.left, 0);
 assert.equal(s.waitlist, 2);
 // 다른 타임은 영향 없음
-assert.equal(initialStatusFor(rows, '2026-12-19', '17:00'), MI_STATUS.pending);
+assert.equal(initialStatusFor(rows, '2026-12-19', '18:00'), MI_STATUS.pending);
 
 /* ---- 입금 기한 + 10분까지는 자리 유지 ---- */
 const GRACE = MI_CONFIG.payGraceMs;
@@ -244,7 +244,7 @@ assert.deepEqual(validateExtraRequest({ ...orGood, under14: true, guardianName: 
 {
   let g: MiRow[] = [];
   g.push(newBookingRow(g, 'G1-1', '2026-12-13', '16:00', open, 'G1'));
-  g.push(newBookingRow(g, 'G1-2', '2026-12-19', '17:00', open, 'G1'));
+  g.push(newBookingRow(g, 'G1-2', '2026-12-19', '18:00', open, 'G1'));
   g.push(newBookingRow(g, 'S1', '2026-12-19', '16:00', open));
   assert.equal(payUnitKey(g[0]), payUnitKey(g[1]));
   assert.notEqual(payUnitKey(g[0]), payUnitKey(g[2]));
@@ -308,7 +308,7 @@ assert.ok(gs.SCRIPT_OWNED.includes('확인 키'));
 assert.deepEqual([...gs.EXTRA_REQ_COLS.slice(-2)], ['모의면접 신청번호', '오픈 알림 기록'], '새 열은 맨 뒤');
 // GS·TS sweep 일치(여러 경우)
 {
-  const base = (id: string, extra: Partial<MiRow>): MiRow => ({ ...newBookingRow([], id, '2026-12-19', '17:00', open), ...extra });
+  const base = (id: string, extra: Partial<MiRow>): MiRow => ({ ...newBookingRow([], id, '2026-12-19', '18:00', open), ...extra });
   const cases: Array<[Partial<MiRow>, number]> = [
     [{}, open + HOUR + GRACE],
     [{}, open + HOUR + GRACE + 1],
@@ -382,7 +382,7 @@ assert.equal(gs.mi_matchDeposit(grp, { amount: 80000, name: '홍길동', at: 10 
   const mk = (): MiRow[] => {
     const g: MiRow[] = [];
     g.push(newBookingRow(g, 'G1-1', '2026-12-13', '16:00', open, 'G1'));
-    g.push(newBookingRow(g, 'G1-2', '2026-12-19', '17:00', open, 'G1'));
+    g.push(newBookingRow(g, 'G1-2', '2026-12-19', '18:00', open, 'G1'));
     return g;
   };
   const variants: Array<[(g: MiRow[]) => MiRow[], number]> = [
@@ -403,7 +403,7 @@ assert.equal(gs.mi_matchDeposit(grp, { amount: 80000, name: '홍길동', at: 10 
 /* ---- 11/3 결정: 오픈 때부터 대기인 타임, 숫자 숨김, 중복 신청, 확인 링크 ---- */
 {
   assert.deepEqual([...MI_CONFIG.waitlistAtOpen], ['2026-12-12 18:00']);
-  assert.deepEqual([...MI_CONFIG.waitlistClosed], ['2026-12-12 16:00', '2026-12-12 17:00', '2026-12-12 18:00', '2026-12-13 18:00', '2026-12-20 17:00', '2026-12-20 18:00']);
+  assert.deepEqual([...MI_CONFIG.waitlistClosed], ['2026-12-12 16:00', '2026-12-12 17:00', '2026-12-12 18:00', '2026-12-13 18:00', '2026-12-19 17:00', '2026-12-20 17:00', '2026-12-20 18:00']);
   const g: MiRow[] = [];
   assert.equal(isGated(g, '2026-12-12', '18:00'), true);
   assert.equal(isGated(g, '2026-12-12', '16:00'), false);
@@ -735,7 +735,7 @@ console.log('✅ mock interview slot/waitlist/deadline tests passed');
   {
     const u = [
       { ...newBookingRow([], 'U1', '2026-12-19', '16:00', T('2026-11-10T10:00:00'), 'GU'), phone: '01055556666', studentName: '김학생', depositor: '김학생', rowNumber: 5, changed: false },
-      { ...newBookingRow([], 'U2', '2026-12-19', '17:00', T('2026-11-10T10:00:00'), 'GU'), phone: '01055556666', studentName: '김학생', depositor: '김학생', rowNumber: 6, changed: false },
+      { ...newBookingRow([], 'U2', '2026-12-19', '18:00', T('2026-11-10T10:00:00'), 'GU'), phone: '01055556666', studentName: '김학생', depositor: '김학생', rowNumber: 6, changed: false },
     ].map(clone);
     const at = T('2026-11-10T11:11:00');
     gs.mi_sweep(u, at);
