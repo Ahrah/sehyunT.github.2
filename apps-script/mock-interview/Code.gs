@@ -30,7 +30,7 @@ var MI = {
   WAITLIST_AT_OPEN: ['2026-12-12 18:00'],
   WAITLIST_RELEASE_COUNT: 2,
   /** 정원 0처럼 대기만 받는 타임. 화면에는 '(대기)'로 보이고, 자리가 비지 않는 한 입금 대기로 올리지 않습니다(WAITLIST_AT_OPEN과 달리 대기 인원이 모여도 풀리지 않음). src/lib/mockInterview.ts waitlistClosed 와 같아야 합니다. */
-  WAITLIST_CLOSED: ['2026-12-13 18:00', '2026-12-20 17:00', '2026-12-20 18:00'],
+  WAITLIST_CLOSED: ['2026-12-12 16:00', '2026-12-12 17:00', '2026-12-12 18:00', '2026-12-13 18:00', '2026-12-20 17:00', '2026-12-20 18:00'],
   DUP_OTHER_NAME: '같은 휴대폰 번호로 이미 신청한 타임이 있습니다. 신청완료 화면의 확인 링크를 열거나 카카오톡 채널 \'입시는세연쌤\'으로 문의해 주세요.',
   BANK_ACCOUNT: '카카오뱅크 3333-38-6269721 (입시는세연쌤)',
   PAY_WINDOW_MS: 60 * 60 * 1000,
@@ -326,7 +326,10 @@ function mi_sweep(rows, now) {
       if (now >= mi_bookingClosesAt(date, time)) return;
       if (mi_isGated(rows, date, time)) return;
       var slot = mi_slotRows(rows, date, time);
-      var releasing = MI.WAITLIST_AT_OPEN.indexOf(date + ' ' + time) >= 0 && !slot.some(function (r) { return r.holdStartedAt != null; });
+      var releasing =
+        MI.WAITLIST_AT_OPEN.indexOf(date + ' ' + time) >= 0 &&
+        !mi_isWaitlistClosed(date, time) &&
+        !slot.some(function (r) { return r.holdStartedAt != null; });
       var credits = releasing ? MI.CAPACITY : slot.filter(function (r) { return r.freedSeat; }).length;
       var free = Math.min(credits, MI.CAPACITY - mi_heldCount(rows, date, time));
       var queue = mi_waitlistOf(rows, date, time);

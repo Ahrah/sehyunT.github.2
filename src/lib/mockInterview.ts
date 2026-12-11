@@ -33,7 +33,7 @@ export const MI_CONFIG = {
    * 화면에는 '(대기)'로 보이고, 새 신청은 대기만 받습니다. 자리가 비지 않는 한 입금 대기로 올리지 않습니다.
    * waitlistAtOpen 과 달리 대기 인원이 모여도 풀리지 않습니다. Code.gs MI.WAITLIST_CLOSED 와 같아야 합니다.
    */
-  waitlistClosed: ['2026-12-13 18:00', '2026-12-20 17:00', '2026-12-20 18:00'] as readonly string[],
+  waitlistClosed: ['2026-12-12 16:00', '2026-12-12 17:00', '2026-12-12 18:00', '2026-12-13 18:00', '2026-12-20 17:00', '2026-12-20 18:00'] as readonly string[],
   fee: 80000,
   /** 신청 뒤 입금 기한 */
   payWindowMs: 60 * 60 * 1000,
@@ -395,7 +395,10 @@ export function sweep(input: readonly MiRow[], now: number): MiRow[] {
       if (now >= slotBookingClosesAt(date, time)) continue;
       if (isGated(rows, date, time)) continue;
       const slot = slotRows(rows, date, time);
-      const releasing = MI_CONFIG.waitlistAtOpen.includes(slotKey(date, time)) && !slot.some((r) => r.holdStartedAt != null);
+      const releasing =
+        MI_CONFIG.waitlistAtOpen.includes(slotKey(date, time)) &&
+        !isWaitlistClosed(date, time) &&
+        !slot.some((r) => r.holdStartedAt != null);
       const credits = releasing ? MI_CONFIG.capacity : slot.filter((r) => r.freedSeat).length;
       let free = Math.min(credits, MI_CONFIG.capacity - heldCount(rows, date, time));
       const queue = waitlistOf(rows, date, time);

@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import {
-  HOME_MI_POPUP_NOTICE_SWITCH_KST,
-  homeMiPopupNotice,
+  HOME_MI_POPUP_NOTICE_AFTER,
   persistHomeMiPopupClosedForSession,
   persistHomeMiPopupHiddenToday,
   shouldShowHomeMiPopupNow,
@@ -16,8 +15,6 @@ type HomeMiPopupProps = {
 
 export function HomeMiPopup({ onOpenChange }: HomeMiPopupProps) {
   const [open, setOpen] = useState(false);
-  // 12/11 00:00 KST 를 넘겨 화면이 계속 열려 있어도 안내 문구가 바뀌도록 다시 그립니다.
-  const [, setNoticeTick] = useState(0);
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const primaryRef = useRef<HTMLAnchorElement>(null);
@@ -50,14 +47,6 @@ export function HomeMiPopup({ onOpenChange }: HomeMiPopupProps) {
       if (id !== undefined) window.clearTimeout(id);
     };
   }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const wait = Date.parse(HOME_MI_POPUP_NOTICE_SWITCH_KST) - Date.now();
-    if (wait <= 0) return;
-    const id = window.setTimeout(() => setNoticeTick((n) => n + 1), wait + 1000);
-    return () => window.clearTimeout(id);
-  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -136,11 +125,14 @@ export function HomeMiPopup({ onOpenChange }: HomeMiPopupProps) {
           특목·자사고 면접을 앞둔 학생을 위한 3:1 모의면접입니다.
         </p>
         <p className="mt-2 text-sm font-semibold leading-6 text-brand-ink">
-          12/12(토) · 12/13(일) · 12/19(토) · 12/20(일)
+          12/19(토) · 12/20(일)
         </p>
-        <p className="mt-4 text-sm font-black text-brand-accent">{homeMiPopupNotice()}</p>
+        <p className="mt-4 text-sm font-black text-brand-accent">{HOME_MI_POPUP_NOTICE_AFTER}</p>
         <p className="mt-2 text-[12px] font-medium leading-5 text-brand-gray">
           회원가입 후 로그인하면 신청서에 이름과 휴대폰 번호가 자동으로 들어갑니다.
+        </p>
+        <p className="mt-2 text-[12px] font-medium leading-5 text-brand-gray">
+          관련 문의: <a href="sms:01053086879" className="underline underline-offset-2">010-5308-6879</a> (문자)
         </p>
 
         <a
