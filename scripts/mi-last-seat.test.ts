@@ -24,7 +24,7 @@ const waitOnly = new Set([
   ...(MI_CONFIG.waitlistClosed as readonly string[]),
 ]);
 const registrable = allSlots().filter((s) => !waitOnly.has(`${s.date} ${s.time}`));
-assert.equal(registrable.length, 8, '정규 12타임 가운데 오픈 때부터 대기 1타임(12/12 18:00)과 대기만 받는 3타임(12/13 18:00, 12/20 17:00·18:00)을 빼면 8타임');
+assert.equal(registrable.length, 6, '정규 12타임 가운데 대기만 받는 6타임(12/12 16:00·17:00·18:00, 12/13 18:00, 12/20 17:00·18:00)을 빼면 6타임');
 assert.equal(isWaitlistClosed('2026-12-13', '18:00'), true);
 assert.equal(isWaitlistClosed('2026-12-20', '17:00'), true);
 assert.equal(isWaitlistClosed('2026-12-20', '18:00'), true);
@@ -72,12 +72,13 @@ assert.equal(both(scenario(4)), null, '모두 차면 아님(대기만)');
 }
 {
   // 마감(시작 24시간 전 지남)된 타임은 신청할 수 없으므로 '찬 타임'으로 봄
-  const first3 = registrable.filter((s) => s.date === '2026-12-12');
-  const rows = scenario(3).filter((r) => r.date !== '2026-12-12');
-  const after = T('2026-12-11T18:30:00');
+  // 12/12 는 전부 대기만 받는 타임이 되었으므로, 앞쪽 날짜로는 12/13 을 씁니다.
+  const first3 = registrable.filter((s) => s.date === '2026-12-13');
+  const rows = scenario(3).filter((r) => r.date !== '2026-12-13');
+  const after = T('2026-12-12T18:30:00');
   assert.ok(first3.length > 0);
-  assert.equal(both(rows, NOW), null, '12/12 타임이 비어 있으면 아님');
-  assert.equal(both(rows, after), LAST_KEY, '12/12 타임 신청 마감 뒤에는 남은 마지막 타임');
+  assert.equal(both(rows, NOW), null, '12/13 타임이 비어 있으면 아님');
+  assert.equal(both(rows, after), LAST_KEY, '12/13 타임 신청 마감 뒤에는 남은 마지막 타임');
 }
 {
   // 관리자 화면에서 추가 타임을 열면 조건이 풀림
