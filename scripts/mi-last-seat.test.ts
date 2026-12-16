@@ -17,14 +17,16 @@ const PHONE = '010-1234-5678';
 const ALERT = 'kakao-bot@example.com';
 const clone = <X,>(x: X): X => JSON.parse(JSON.stringify(x));
 
-setExtraSlots([]);
-gs.MI.EXTRA_SLOTS = [];
+// 12/16 결정: 12/20 16:00 말고는 정규 타임이 모두 대기만 받으므로, 여러 타임이 필요한 시나리오는 관리자 추가 타임을 씁니다.
+setExtraSlots(['2026-12-26 15:00', '2026-12-27 15:00']);
+gs.MI.EXTRA_SLOTS = ['2026-12-26 15:00', '2026-12-27 15:00'];
 const waitOnly = new Set([
   ...(MI_CONFIG.waitlistAtOpen as readonly string[]),
   ...(MI_CONFIG.waitlistClosed as readonly string[]),
 ]);
 const registrable = allSlots().filter((s) => !waitOnly.has(`${s.date} ${s.time}`));
-assert.equal(registrable.length, 5, '정규 12타임 가운데 대기만 받는 7타임(12/12 16:00·17:00·18:00, 12/13 18:00, 12/19 17:00, 12/20 17:00·18:00)을 빼면 5타임');
+assert.equal(registrable.length, 3, '정규 12타임 가운데 대기만 받는 11타임(12/20 16:00 제외 전부)을 빼면 1타임, 추가 타임 2개를 더해 3타임');
+assert.deepEqual(registrable.map((s) => `${s.date} ${s.time}`), ['2026-12-20 16:00', '2026-12-26 15:00', '2026-12-27 15:00']);
 assert.equal(isWaitlistClosed('2026-12-13', '18:00'), true);
 assert.equal(isWaitlistClosed('2026-12-20', '17:00'), true);
 assert.equal(isWaitlistClosed('2026-12-20', '18:00'), true);
@@ -72,21 +74,21 @@ assert.equal(both(scenario(4)), null, '모두 차면 아님(대기만)');
 }
 {
   // 마감(시작 24시간 전 지남)된 타임은 신청할 수 없으므로 '찬 타임'으로 봄
-  // 12/12 는 전부 대기만 받는 타임이 되었으므로, 앞쪽 날짜로는 12/13 을 씁니다.
-  const first3 = registrable.filter((s) => s.date === '2026-12-13');
-  const rows = scenario(3).filter((r) => r.date !== '2026-12-13');
-  const after = T('2026-12-12T18:30:00');
+  // 12/20 16:00 이 비어 있어도, 그 타임 신청 마감(시작 24시간 전) 뒤에는 '찬 타임'으로 봅니다.
+  const first3 = registrable.filter((s) => s.date === '2026-12-20');
+  const rows = scenario(3).filter((r) => r.date !== '2026-12-20');
+  const after = T('2026-12-19T18:30:00');
   assert.ok(first3.length > 0);
-  assert.equal(both(rows, NOW), null, '12/13 타임이 비어 있으면 아님');
-  assert.equal(both(rows, after), LAST_KEY, '12/13 타임 신청 마감 뒤에는 남은 마지막 타임');
+  assert.equal(both(rows, NOW), null, '12/20 16:00 이 비어 있으면 아님');
+  assert.equal(both(rows, after), LAST_KEY, '12/20 16:00 신청 마감 뒤에는 남은 마지막 타임');
 }
 {
   // 관리자 화면에서 추가 타임을 열면 조건이 풀림
-  setExtraSlots(['2026-12-26 15:00']);
-  gs.MI.EXTRA_SLOTS = ['2026-12-26 15:00'];
+  setExtraSlots(['2026-12-26 15:00', '2026-12-27 15:00', '2026-12-28 15:00']);
+  gs.MI.EXTRA_SLOTS = ['2026-12-26 15:00', '2026-12-27 15:00', '2026-12-28 15:00'];
   assert.equal(both(scenario(3)), null, '추가 타임이 열리면 아님');
-  setExtraSlots([]);
-  gs.MI.EXTRA_SLOTS = [];
+  setExtraSlots(['2026-12-26 15:00', '2026-12-27 15:00']);
+  gs.MI.EXTRA_SLOTS = ['2026-12-26 15:00', '2026-12-27 15:00'];
 }
 
 // 2) 알림 내용

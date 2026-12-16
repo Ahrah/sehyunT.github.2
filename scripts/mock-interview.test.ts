@@ -59,6 +59,9 @@ import {
 } from '../src/lib/mockInterview';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// 12/16 결정: 12/20 을 뺀 모든 정규 타임이 대기만 받게 되어, '일반 타임' 동작 테스트는 12/20 16:00 과 관리자 추가 타임을 씁니다.
+const FIXTURE_EXTRA_SLOTS = ['2026-12-26 15:00', '2026-12-26 16:00', '2026-12-27 15:00'];
+setExtraSlots(FIXTURE_EXTRA_SLOTS);
 const T = (s: string) => Date.parse(`${s}+09:00`);
 const HOUR = 3600000;
 
@@ -72,16 +75,16 @@ assert.equal(formatDateLabel('2026-12-20'), '12/20(일)');
 /* ---- 정원 4명, 5번째는 대기 ---- */
 const open = T('2026-11-09T21:01:00');
 let rows: MiRow[] = [];
-for (let i = 1; i <= 6; i += 1) rows.push(newBookingRow(rows, `r${i}`, '2026-12-13', '16:00', open + i * 1000));
+for (let i = 1; i <= 6; i += 1) rows.push(newBookingRow(rows, `r${i}`, '2026-12-20', '16:00', open + i * 1000));
 assert.deepEqual(rows.map((r) => r.status), ['입금 대기', '입금 대기', '입금 대기', '입금 대기', '대기', '대기']);
 assert.equal(rows[0].payDeadline, open + 1000 + HOUR);
 assert.equal(waitlistPosition(rows, 'r5'), 1);
 assert.equal(waitlistPosition(rows, 'r6'), 2);
-let s = summarize(rows, open).find((x) => x.date === '2026-12-13' && x.time === '16:00')!;
+let s = summarize(rows, open).find((x) => x.date === '2026-12-20' && x.time === '16:00')!;
 assert.equal(s.left, 0);
 assert.equal(s.waitlist, 2);
 // 다른 타임은 영향 없음
-assert.equal(initialStatusFor(rows, '2026-12-19', '18:00'), MI_STATUS.pending);
+assert.equal(initialStatusFor([], '2026-12-20', '16:00'), MI_STATUS.pending);
 
 /* ---- 입금 기한 + 10분까지는 자리 유지 ---- */
 const GRACE = MI_CONFIG.payGraceMs;
@@ -114,7 +117,7 @@ assert.equal(rows[5].status, MI_STATUS.waitlist, "'확인 필요'로 빈 자리�
 assert.equal(rows[5].promotedFrom, undefined);
 assert.match(rows[4].log.join('\n'), /대기 1번에서 입금 대기로 승격/);
 assert.equal(rows[4].holdStartedAt, later);
-assert.equal(summarize(rows, later).find((x) => x.date === '2026-12-13' && x.time === '16:00')!.left, 1, '확인 필요 줄 자리는 비워 둠');
+assert.equal(summarize(rows, later).find((x) => x.date === '2026-12-20' && x.time === '16:00')!.left, 1, '확인 필요 줄 자리는 비워 둠');
 // 승격된 학생도 새 기한 + 10분이 지나면 자동 취소
 assert.equal(sweep(rows, later + 8 * HOUR + GRACE - 1)[4].status, MI_STATUS.pending, '8시간 + 10분 안에는 그대로');
 let promoted = sweep(rows, later + 8 * HOUR + GRACE + 1);
@@ -125,21 +128,21 @@ rows[3] = { ...rows[3], paidChecked: true };
 rows = sweep(rows, later + 60000);
 assert.equal(rows[3].status, MI_STATUS.check);
 assert.match(rows[3].checkReason!, /미입금 취소 뒤 입금 확정/);
-assert.equal(heldCount(rows, '2026-12-13', '16:00'), 3, '확인 필요 줄은 자리를 잡지 않음');
+assert.equal(heldCount(rows, '2026-12-20', '16:00'), 3, '확인 필요 줄은 자리를 잡지 않음');
 // 입금 시각 없이 기한 + 10분 뒤에 입금 확정 체크 → 확인 필요
-let lateCheck: MiRow[] = [newBookingRow([], 'l1', '2026-12-13', '17:00', open)];
+let lateCheck: MiRow[] = [newBookingRow([], 'l1', '2026-12-26', '15:00', open)];
 lateCheck[0] = { ...lateCheck[0], paidChecked: true };
 lateCheck = sweep(lateCheck, payGraceEnd(lateCheck[0].payDeadline!) + 1);
 assert.equal(lateCheck[0].status, MI_STATUS.check);
 // '미입금' 체크(손으로)는 기한이 지나면 10분을 기다리지 않고 바로 취소
-let manualUnpaid: MiRow[] = [newBookingRow([], 'u1', '2026-12-13', '17:00', open)];
+let manualUnpaid: MiRow[] = [newBookingRow([], 'u1', '2026-12-26', '15:00', open)];
 manualUnpaid[0] = { ...manualUnpaid[0], unpaidChecked: true };
 manualUnpaid = sweep(manualUnpaid, manualUnpaid[0].payDeadline! + 60000);
 assert.equal(manualUnpaid[0].status, MI_STATUS.cancelled);
 assert.equal(manualUnpaid[0].cancelReason, '미입금(미입금 체크)');
 
 /* ---- 기한 전 '미입금' 표시는 무시 ---- */
-let early: MiRow[] = [newBookingRow([], 'e1', '2026-12-13', '16:00', open)];
+let early: MiRow[] = [newBookingRow([], 'e1', '2026-12-20', '16:00', open)];
 early[0] = { ...early[0], unpaidChecked: true };
 early = sweep(early, open + 10 * 60000);
 assert.equal(early[0].status, MI_STATUS.pending);
@@ -148,12 +151,12 @@ assert.equal(early[0].status, MI_STATUS.pending);
 assert.equal(MI_CONFIG.cancelWithoutDocs, false);
 assert.equal(formatShortKst(baseDocsDeadline('2026-12-12')), '12/5(토) 23:59');
 let docs: MiRow[] = [];
-for (let i = 1; i <= 5; i += 1) docs.push(newBookingRow(docs, `d${i}`, '2026-12-19', '18:00', open + i));
+for (let i = 1; i <= 5; i += 1) docs.push(newBookingRow(docs, `d${i}`, '2026-12-27', '15:00', open + i));
 docs = docs.map((r, i) => (i < 4 ? { ...r, paidChecked: true, paidAt: open + 10 * 60000 } : r));
 docs[1] = { ...docs[1], docsReceived: true };
 docs = sweep(docs, open + 20 * 60000);
 assert.equal(docs.filter((r) => r.status === MI_STATUS.confirmed).length, 4);
-const afterDocs = baseDocsDeadline('2026-12-19') + 1;
+const afterDocs = baseDocsDeadline('2026-12-27') + 1;
 docs = sweep(docs, afterDocs);
 assert.equal(docs[1].status, MI_STATUS.confirmed, '서류 받은 학생은 유지');
 assert.equal(docs.filter((r) => r.status === MI_STATUS.confirmed).length, 4, '서류가 없어도 취소하지 않음');
@@ -215,7 +218,7 @@ assert.ok(!('openRequestTime' in MI_CONFIG), '11시 열어주세요 설정은 �
 assert.match(MI_CONFIG.bankAccount, /카카오뱅크 3333-38-6269721/);
 
 /* ---- 입금 확정 체크만으로 확정(기본: 손으로 확인) ---- */
-let manual: MiRow[] = [newBookingRow([], 'm1', '2026-12-13', '17:00', open)];
+let manual: MiRow[] = [newBookingRow([], 'm1', '2026-12-26', '15:00', open)];
 manual[0] = { ...manual[0], paidChecked: true };
 manual = sweep(manual, open + 5 * 60000);
 assert.equal(manual[0].status, MI_STATUS.confirmed, '입금 시각 없이 입금 확정만 체크해도 확정');
@@ -243,9 +246,9 @@ assert.deepEqual(validateExtraRequest({ ...orGood, under14: true, guardianName: 
 /* ---- 묶음(한 번에 여러 타임): 한 번에 입금, 묶음 단위로 확정·취소 ---- */
 {
   let g: MiRow[] = [];
-  g.push(newBookingRow(g, 'G1-1', '2026-12-13', '16:00', open, 'G1'));
-  g.push(newBookingRow(g, 'G1-2', '2026-12-19', '18:00', open, 'G1'));
-  g.push(newBookingRow(g, 'S1', '2026-12-19', '16:00', open));
+  g.push(newBookingRow(g, 'G1-1', '2026-12-20', '16:00', open, 'G1'));
+  g.push(newBookingRow(g, 'G1-2', '2026-12-27', '15:00', open, 'G1'));
+  g.push(newBookingRow(g, 'S1', '2026-12-26', '16:00', open));
   assert.equal(payUnitKey(g[0]), payUnitKey(g[1]));
   assert.notEqual(payUnitKey(g[0]), payUnitKey(g[2]));
   const one = sweep(g.map((r, i) => (i === 1 ? { ...r, paidChecked: true, paidAt: open + 60000 } : r)), open + 2 * 60000);
@@ -257,9 +260,9 @@ assert.deepEqual(validateExtraRequest({ ...orGood, under14: true, guardianName: 
   assert.deepEqual(lateCheck.map((r) => r.status), ['확인 필요', '확인 필요', '취소']);
   // 대기 타임은 승격 때 새 기한을 받아 따로 묶임
   let w: MiRow[] = [];
-  for (let i = 1; i <= 4; i += 1) w.push(newBookingRow(w, `f${i}`, '2026-12-13', '16:00', open));
-  w.push(newBookingRow(w, 'G2-1', '2026-12-13', '16:00', open + 1, 'G2'));
-  w.push(newBookingRow(w, 'G2-2', '2026-12-13', '17:00', open + 1, 'G2'));
+  for (let i = 1; i <= 4; i += 1) w.push(newBookingRow(w, `f${i}`, '2026-12-20', '16:00', open));
+  w.push(newBookingRow(w, 'G2-1', '2026-12-20', '16:00', open + 1, 'G2'));
+  w.push(newBookingRow(w, 'G2-2', '2026-12-26', '15:00', open + 1, 'G2'));
   assert.deepEqual(w.slice(4).map((r) => r.status), ['대기', '입금 대기']);
   w = sweep(w.map((r) => (r.id === 'f1' ? { ...r, unpaidChecked: true } : r)), open + HOUR + 1);
   assert.equal(w[4].status, '입금 대기', '대기에서 승격');
@@ -273,6 +276,7 @@ const code = fs.readFileSync(path.join(__dirname, '../apps-script/mock-interview
 const sandbox: { module: { exports: Record<string, any> } } = { module: { exports: {} } };
 vm.runInNewContext(code, sandbox);
 const gs = sandbox.module.exports;
+gs.MI.EXTRA_SLOTS = [...FIXTURE_EXTRA_SLOTS];
 assert.equal(gs.MI.OPEN_AT, MI_CONFIG.openAt);
 assert.deepEqual([...gs.MI.DATES], [...MI_CONFIG.dates]);
 assert.deepEqual([...gs.MI.TIMES], [...MI_CONFIG.times]);
@@ -285,9 +289,9 @@ assert.equal(gs.mi_toMs_('2026-11-09 21:30'), T('2026-11-09T21:30:00'));
 
 const gsRows: any[] = [];
 for (let i = 1; i <= 6; i += 1) {
-  const st = gs.mi_initialStatus(gsRows, '2026-12-13', '16:00');
+  const st = gs.mi_initialStatus(gsRows, '2026-12-20', '16:00');
   gsRows.push({
-    id: `g${i}`, appliedAt: open + i, kind: '예약', date: '2026-12-13', time: '16:00', status: st,
+    id: `g${i}`, appliedAt: open + i, kind: '예약', date: '2026-12-20', time: '16:00', status: st,
     payDeadline: st === '입금 대기' ? open + i + HOUR : null, holdStartedAt: null, docsDeadline: st === '입금 대기' ? baseDocsDeadline('2026-12-12') : null,
     paidChecked: false, paidAt: null, unpaidChecked: false, docsReceived: false, cancelReason: '', log: [],
   });
@@ -308,7 +312,7 @@ assert.ok(gs.SCRIPT_OWNED.includes('확인 키'));
 assert.deepEqual([...gs.EXTRA_REQ_COLS.slice(-2)], ['모의면접 신청번호', '오픈 알림 기록'], '새 열은 맨 뒤');
 // GS·TS sweep 일치(여러 경우)
 {
-  const base = (id: string, extra: Partial<MiRow>): MiRow => ({ ...newBookingRow([], id, '2026-12-19', '18:00', open), ...extra });
+  const base = (id: string, extra: Partial<MiRow>): MiRow => ({ ...newBookingRow([], id, '2026-12-27', '15:00', open), ...extra });
   const cases: Array<[Partial<MiRow>, number]> = [
     [{}, open + HOUR + GRACE],
     [{}, open + HOUR + GRACE + 1],
@@ -335,7 +339,7 @@ assert.deepEqual([...gs.EXTRA_REQ_COLS.slice(-2)], ['모의면접 신청번호',
 assert.equal(gsRows[4].payDeadline, later + 8 * HOUR);
 assert.equal(gs.MI.PROMOTED_PAY_WINDOW_MS, MI_CONFIG.promotedPayWindowMs);
 assert.equal(gs.MI.CANCEL_WITHOUT_DOCS, MI_CONFIG.cancelWithoutDocs);
-assert.equal(gs.mi_summarize(gsRows, later).find((x: any) => x.date === '2026-12-13' && x.time === '16:00').left, 1, '확정 1 + 승격 2, 빈자리 1');
+assert.equal(gs.mi_summarize(gsRows, later).find((x: any) => x.date === '2026-12-20' && x.time === '16:00').left, 1, '확정 1 + 승격 2, 빈자리 1');
 for (const f of [good, multi, extraOnly, { ...good, slots: [] }, { ...good, consentVideo: false }, { ...good, slots: [good.slots[0], good.slots[0]] },
   { ...extraOnly, extraDates: ['2026-12-14'] }, { ...good, under14: true, guardianName: '' } as typeof good, { ...good, slots: [{ date: '2026-12-12', time: '11:00' }] }]) {
   assert.deepEqual([...gs.mi_validate(f)], validateForm(f), `GS·TS 신청서 검사 일치 ${JSON.stringify(f.slots)}`);
@@ -381,8 +385,8 @@ assert.equal(gs.mi_matchDeposit(grp, { amount: 80000, name: '홍길동', at: 10 
 {
   const mk = (): MiRow[] => {
     const g: MiRow[] = [];
-    g.push(newBookingRow(g, 'G1-1', '2026-12-13', '16:00', open, 'G1'));
-    g.push(newBookingRow(g, 'G1-2', '2026-12-19', '18:00', open, 'G1'));
+    g.push(newBookingRow(g, 'G1-1', '2026-12-20', '16:00', open, 'G1'));
+    g.push(newBookingRow(g, 'G1-2', '2026-12-27', '15:00', open, 'G1'));
     return g;
   };
   const variants: Array<[(g: MiRow[]) => MiRow[], number]> = [
@@ -403,7 +407,7 @@ assert.equal(gs.mi_matchDeposit(grp, { amount: 80000, name: '홍길동', at: 10 
 /* ---- 11/3 결정: 오픈 때부터 대기인 타임, 숫자 숨김, 중복 신청, 확인 링크 ---- */
 {
   assert.deepEqual([...MI_CONFIG.waitlistAtOpen], ['2026-12-12 18:00']);
-  assert.deepEqual([...MI_CONFIG.waitlistClosed], ['2026-12-12 16:00', '2026-12-12 17:00', '2026-12-12 18:00', '2026-12-13 18:00', '2026-12-19 17:00', '2026-12-20 17:00', '2026-12-20 18:00']);
+  assert.deepEqual([...MI_CONFIG.waitlistClosed], ['2026-12-12 16:00', '2026-12-12 17:00', '2026-12-12 18:00', '2026-12-13 16:00', '2026-12-13 17:00', '2026-12-13 18:00', '2026-12-19 16:00', '2026-12-19 17:00', '2026-12-19 18:00', '2026-12-20 17:00', '2026-12-20 18:00']);
   const g: MiRow[] = [];
   assert.equal(isGated(g, '2026-12-12', '18:00'), true);
   assert.equal(isGated(g, '2026-12-12', '16:00'), false);
@@ -415,7 +419,12 @@ assert.equal(gs.mi_matchDeposit(grp, { amount: 80000, name: '홍길동', at: 10 
   assert.equal(isWaitlistClosed('2026-12-12', '16:00'), true);
   assert.equal(isWaitlistClosed('2026-12-12', '17:00'), true);
   assert.equal(isWaitlistClosed('2026-12-12', '18:00'), true);
-  assert.equal(isWaitlistClosed('2026-12-13', '17:00'), false);
+  assert.equal(isWaitlistClosed('2026-12-13', '16:00'), true);
+  assert.equal(isWaitlistClosed('2026-12-13', '17:00'), true);
+  assert.equal(isWaitlistClosed('2026-12-19', '16:00'), true);
+  assert.equal(isWaitlistClosed('2026-12-19', '17:00'), true);
+  assert.equal(isWaitlistClosed('2026-12-19', '18:00'), true);
+  assert.equal(isWaitlistClosed('2026-12-20', '16:00'), false);
   g.push(newBookingRow(g, 'W1', '2026-12-12', '18:00', open + 1000));
   assert.equal(g[0].status, MI_STATUS.waitlist, '오픈 때부터 대기 타임은 첫 신청도 대기');
   assert.equal(sweep(g, open + 2000)[0].status, MI_STATUS.waitlist, '1명일 때는 그대로 대기');
@@ -450,13 +459,18 @@ assert.equal(gs.mi_matchDeposit(grp, { amount: 80000, name: '홍길동', at: 10 
   assert.equal(pub.find((x) => x.date === '2026-12-12' && x.time === '18:00')!.wait, true);
   assert.equal(pub.find((x) => x.date === '2026-12-12' && x.time === '16:00')!.wait, true);
   assert.equal(pub.find((x) => x.date === '2026-12-12' && x.time === '17:00')!.wait, true);
+  assert.equal(pub.find((x) => x.date === '2026-12-13' && x.time === '16:00')!.wait, true);
+  assert.equal(pub.find((x) => x.date === '2026-12-13' && x.time === '17:00')!.wait, true);
   assert.equal(pub.find((x) => x.date === '2026-12-13' && x.time === '18:00')!.wait, true);
+  assert.equal(pub.find((x) => x.date === '2026-12-19' && x.time === '16:00')!.wait, true);
+  assert.equal(pub.find((x) => x.date === '2026-12-19' && x.time === '17:00')!.wait, true);
+  assert.equal(pub.find((x) => x.date === '2026-12-19' && x.time === '18:00')!.wait, true);
   assert.equal(pub.find((x) => x.date === '2026-12-20' && x.time === '18:00')!.wait, true);
   assert.equal(pub.find((x) => x.date === '2026-12-20' && x.time === '17:00')!.wait, true);
   assert.equal(pub.find((x) => x.date === '2026-12-20' && x.time === '16:00')!.wait, false);
   assert.deepEqual(JSON.parse(JSON.stringify(gs.mi_publicSlots(gs.mi_summarize([], open)))), pub, 'GS·TS 공개 타임 일치');
-  // 대기만 받는 타임(12/12 전부, 12/13 18:00, 12/20 17:00·18:00): 신청은 대기, 2명이 되어도 입금 대기로 풀리지 않음
-  for (const [date, time] of [['2026-12-12', '16:00'], ['2026-12-12', '17:00'], ['2026-12-12', '18:00'], ['2026-12-13', '18:00'], ['2026-12-20', '17:00'], ['2026-12-20', '18:00']] as const) {
+  // 대기만 받는 타임(12/20 16:00 을 뺀 전부): 신청은 대기, 2명이 되어도 입금 대기로 풀리지 않음
+  for (const [date, time] of [['2026-12-12', '16:00'], ['2026-12-12', '17:00'], ['2026-12-12', '18:00'], ['2026-12-13', '16:00'], ['2026-12-13', '17:00'], ['2026-12-13', '18:00'], ['2026-12-19', '16:00'], ['2026-12-19', '17:00'], ['2026-12-19', '18:00'], ['2026-12-20', '17:00'], ['2026-12-20', '18:00']] as const) {
     const c: MiRow[] = [];
     c.push(newBookingRow(c, 'C1', date, time, open + 1000));
     assert.equal(c[0].status, MI_STATUS.waitlist, `${date} ${time} 첫 신청도 대기`);
@@ -471,24 +485,24 @@ assert.equal(gs.mi_matchDeposit(grp, { amount: 80000, name: '홍길동', at: 10 
   }
   // 12/19 16:00은 일반 타임
   const g2: MiRow[] = [];
-  g2.push(newBookingRow(g2, 'N1', '2026-12-19', '16:00', open + 1000));
+  g2.push(newBookingRow(g2, 'N1', '2026-12-26', '16:00', open + 1000));
   assert.equal(g2[0].status, MI_STATUS.pending, '12/19 16:00 은 일반 타임처럼 즉시 입금 대기');
-  g2.push(newBookingRow(g2, 'N2', '2026-12-19', '16:00', open + 3000));
-  g2.push(newBookingRow(g2, 'N3', '2026-12-19', '16:00', open + 4000));
-  g2.push(newBookingRow(g2, 'N4', '2026-12-19', '16:00', open + 5000));
+  g2.push(newBookingRow(g2, 'N2', '2026-12-26', '16:00', open + 3000));
+  g2.push(newBookingRow(g2, 'N3', '2026-12-26', '16:00', open + 4000));
+  g2.push(newBookingRow(g2, 'N4', '2026-12-26', '16:00', open + 5000));
   assert.deepEqual(g2.slice(0, 4).map((r) => r.status), [MI_STATUS.pending, MI_STATUS.pending, MI_STATUS.pending, MI_STATUS.pending], '정원 4명까지 입금 대기');
-  g2.push(newBookingRow(g2, 'N5', '2026-12-19', '16:00', open + 6000));
+  g2.push(newBookingRow(g2, 'N5', '2026-12-26', '16:00', open + 6000));
   assert.equal(g2[4].status, MI_STATUS.waitlist, '5번째는 대기');
   // 중복 신청
   const d = [
-    { ...newBookingRow([], 'A-1', '2026-12-13', '16:00', open, 'A'), phone: '01012345678' },
-    { ...newBookingRow([], 'B', '2026-12-13', '17:00', open), phone: '01099998888', status: MI_STATUS.cancelled },
+    { ...newBookingRow([], 'A-1', '2026-12-20', '16:00', open, 'A'), phone: '01012345678' },
+    { ...newBookingRow([], 'B', '2026-12-26', '15:00', open), phone: '01099998888', status: MI_STATUS.cancelled },
   ];
-  assert.equal(findActiveDuplicate(d, '010-1234-5678', [{ date: '2026-12-13', time: '16:00' }]), 'A');
-  assert.equal(findActiveDuplicate(d, '010-1234-5678', [{ date: '2026-12-13', time: '17:00' }]), null);
-  assert.equal(findActiveDuplicate(d, '010-9999-8888', [{ date: '2026-12-13', time: '17:00' }]), null, '취소된 줄은 중복 아님');
+  assert.equal(findActiveDuplicate(d, '010-1234-5678', [{ date: '2026-12-20', time: '16:00' }]), 'A');
+  assert.equal(findActiveDuplicate(d, '010-1234-5678', [{ date: '2026-12-26', time: '15:00' }]), null);
+  assert.equal(findActiveDuplicate(d, '010-9999-8888', [{ date: '2026-12-26', time: '15:00' }]), null, '취소된 줄은 중복 아님');
   for (const [ph, slot] of [['010-1234-5678', '16:00'], ['010-1234-5678', '17:00'], ['010-9999-8888', '17:00']] as const) {
-    const sl = [{ date: '2026-12-13', time: slot }];
+    const sl = [{ date: slot === '16:00' ? '2026-12-20' : '2026-12-26', time: slot === '16:00' ? '16:00' : '15:00' }];
     assert.equal(gs.mi_findActiveDuplicate(JSON.parse(JSON.stringify(d)), ph, sl), findActiveDuplicate(d, ph, sl), `GS·TS 중복 일치 ${ph} ${slot}`);
   }
   assert.equal(gs.mi_sameName_('홍 길동', '홍길동'), true);
@@ -666,7 +680,7 @@ console.log('✅ mock interview slot/waitlist/deadline tests passed');
     depositor: `학생${r.id.slice(-1)}`, rowNumber: 2, changed: false }));
 
   // 1) 일반 타임: 4명 확정 + 대기 2명. 자리가 비지 않으면(취소 없음) 아무도 올라가지 않음
-  let n = four('2026-12-13', '17:00', 6).map((r, i) => (i < 4 ? { ...r, paidChecked: true, paidAt: OPEN + 5 * 60000 } : r));
+  let n = four('2026-12-26', '15:00', 6).map((r, i) => (i < 4 ? { ...r, paidChecked: true, paidAt: OPEN + 5 * 60000 } : r));
   n = sweep(n, OPEN + 10 * 60000);
   assert.deepEqual(n.map((r) => r.status), ['확정', '확정', '확정', '확정', '대기', '대기']);
   // 시트에서 한 줄을 '확인 필요'로 바꿔도 승격 없음
@@ -674,21 +688,21 @@ console.log('✅ mock interview slot/waitlist/deadline tests passed');
   assert.equal(checked[4].status, MI_STATUS.waitlist, "'확인 필요'로 빈 자리는 승격하지 않음");
   // 관리자 취소 → 대기 1번만 입금 대기(8시간 + 10분)
   const now1 = T('2026-11-20T10:00:00');
-  const c1 = adminCancel(n, '17:00-2', now1);
+  const c1 = adminCancel(n, '15:00-2', now1);
   assert.equal(c1.ok, true);
   assert.equal(c1.rows[1].status, MI_STATUS.cancelled);
   assert.equal(c1.rows[1].cancelReason, ADMIN_CANCEL_REASON);
-  assert.deepEqual(c1.promoted.map((r) => r.id), ['17:00-5']);
+  assert.deepEqual(c1.promoted.map((r) => r.id), ['15:00-5']);
   assert.equal(c1.rows[4].payDeadline, now1 + 8 * HOUR);
   assert.equal(c1.rows[5].status, MI_STATUS.waitlist, '대기 2번은 그대로');
   assert.ok(c1.rows.every((r) => r.freedSeat === undefined), '표시는 저장하지 않음');
   // 두 번 눌러도 같음(멱등)
-  const c2 = adminCancel(c1.rows, '17:00-2', now1 + 1000);
+  const c2 = adminCancel(c1.rows, '15:00-2', now1 + 1000);
   assert.equal(c2.already, true);
   assert.deepEqual(clone(c2.rows), clone(c1.rows));
   assert.equal(adminCancel(c1.rows, 'nope', now1).ok, false);
   // 대기자를 관리자 취소하면 승격 없음
-  const c3 = adminCancel(c1.rows, '17:00-6', now1 + 2000);
+  const c3 = adminCancel(c1.rows, '15:00-6', now1 + 2000);
   assert.equal(c3.promoted.length, 0);
   // 승격된 학생이 8시간 + 10분 안에 입금하지 않으면 미입금 자동 취소 → 다음 대기가 올라감(이번엔 대기 없음)
   const late = sweep(c1.rows, now1 + 8 * HOUR + MI_CONFIG.payGraceMs + 1);
@@ -697,18 +711,18 @@ console.log('✅ mock interview slot/waitlist/deadline tests passed');
   assert.equal(late[5].promotedFrom, 1);
 
   // 2) 12/19 16:00은 일반 타임으로 동작: 정원까지는 바로 입금 대기
-  let g = four('2026-12-19', '16:00', 1);
+  let g = four('2026-12-26', '16:00', 1);
   assert.equal(g[0].status, MI_STATUS.pending, '12/19 16:00은 일반 타임: 첫 신청도 입금 대기');
-  g.push(newBookingRow(g, 'g2', '2026-12-19', '16:00', OPEN + 9000, 'G9'));
+  g.push(newBookingRow(g, 'g2', '2026-12-26', '16:00', OPEN + 9000, 'G9'));
   assert.equal(g[1].status, MI_STATUS.pending, '두 번째도 입금 대기');
-  g.push(newBookingRow(g, 'g3', '2026-12-19', '16:00', OPEN + 11000, 'G10'));
-  g.push(newBookingRow(g, 'g4', '2026-12-19', '16:00', OPEN + 12000, 'G11'));
+  g.push(newBookingRow(g, 'g3', '2026-12-26', '16:00', OPEN + 11000, 'G10'));
+  g.push(newBookingRow(g, 'g4', '2026-12-26', '16:00', OPEN + 12000, 'G11'));
   assert.deepEqual(g.slice(0, 4).map((r) => r.status), [MI_STATUS.pending, MI_STATUS.pending, MI_STATUS.pending, MI_STATUS.pending], '정원 4명까지 입금 대기');
-  g.push(newBookingRow(g, 'g5', '2026-12-19', '16:00', OPEN + 13000, 'G12'));
+  g.push(newBookingRow(g, 'g5', '2026-12-26', '16:00', OPEN + 13000, 'G12'));
   assert.equal(g[4].status, MI_STATUS.waitlist, '5번째부터는 대기');
 
   // GS 와 같은 결과
-  for (const [list, id, at] of [[n, '17:00-2', now1], [c1.rows, '17:00-6', now1 + 2000]] as const) {
+  for (const [list, id, at] of [[n, '15:00-2', now1], [c1.rows, '15:00-6', now1 + 2000]] as const) {
     const ts = adminCancel(list, id, at).rows.map((r) => [r.id, r.status, r.payDeadline]);
     const gsRows2 = gsCopy([...list]);
     const res = gs.mi_adminCancel(gsRows2, id, at);
@@ -717,7 +731,7 @@ console.log('✅ mock interview slot/waitlist/deadline tests passed');
   }
   {
     const gsRows3 = gsCopy([...c1.rows]);
-    assert.equal(gs.mi_adminCancel(gsRows3, '17:00-2', now1).already, true, 'GS 도 멱등');
+    assert.equal(gs.mi_adminCancel(gsRows3, '15:00-2', now1).already, true, 'GS 도 멱등');
     const gsChecked = gsCopy(n.map((r, i) => (i === 0 ? { ...r, status: MI_STATUS.check } : r)));
     gs.mi_sweep(gsChecked, OPEN + 20 * 60000);
     assert.equal(gsChecked[4].status, MI_STATUS.waitlist, "GS: '확인 필요'로 빈 자리는 승격하지 않음");
@@ -725,17 +739,17 @@ console.log('✅ mock interview slot/waitlist/deadline tests passed');
   // 관리자 취소 → 승격 [문자발송] 메일
   {
     const gsRows4 = gsCopy([...n]);
-    gs.mi_adminCancel(gsRows4, '17:00-2', now1);
+    gs.mi_adminCancel(gsRows4, '15:00-2', now1);
     const q = gs.mi_smsQueue(gsRows4, now1).filter((x: any) => x.kind !== 'confirmed');
     assert.deepEqual(clone(q.map((x: any) => x.kind)), ['promoted'], '승격 한 통(관리자 취소 문자는 없음)');
-    assert.ok(q[0].mail.body.startsWith('[입시는세연쌤] 대기 1번 학생5 학생, 현재 12월 13일 17시'), '본문은 SMS 텍스트만');
+    assert.ok(q[0].mail.body.startsWith('[입시는세연쌤] 대기 1번 학생5 학생, 현재 12월 26일 15시'), '본문은 SMS 텍스트만');
   }
 
   // 3) 미입금 자동 취소 문자: 묶음마다 한 통, 다시 보내지 않음
   {
     const u = [
-      { ...newBookingRow([], 'U1', '2026-12-19', '16:00', T('2026-11-10T10:00:00'), 'GU'), phone: '01055556666', studentName: '김학생', depositor: '김학생', rowNumber: 5, changed: false },
-      { ...newBookingRow([], 'U2', '2026-12-19', '18:00', T('2026-11-10T10:00:00'), 'GU'), phone: '01055556666', studentName: '김학생', depositor: '김학생', rowNumber: 6, changed: false },
+      { ...newBookingRow([], 'U1', '2026-12-26', '16:00', T('2026-11-10T10:00:00'), 'GU'), phone: '01055556666', studentName: '김학생', depositor: '김학생', rowNumber: 5, changed: false },
+      { ...newBookingRow([], 'U2', '2026-12-27', '15:00', T('2026-11-10T10:00:00'), 'GU'), phone: '01055556666', studentName: '김학생', depositor: '김학생', rowNumber: 6, changed: false },
     ].map(clone);
     const at = T('2026-11-10T11:11:00');
     gs.mi_sweep(u, at);
@@ -752,11 +766,11 @@ console.log('✅ mock interview slot/waitlist/deadline tests passed');
     gs.mi_sweep(reread, at + 300000);
     assert.equal(gs.mi_smsQueue(reread, at + 300000).length, 0);
     // 관리자 취소는 미입금 문자 없음
-    const a = [clone({ ...newBookingRow([], 'A1', '2026-12-19', '16:00', T('2026-11-10T10:00:00')), phone: '01055556666', rowNumber: 2 })];
+    const a = [clone({ ...newBookingRow([], 'A1', '2026-12-26', '16:00', T('2026-11-10T10:00:00')), phone: '01055556666', rowNumber: 2 })];
     gs.mi_adminCancel(a, 'A1', at);
     assert.equal(gs.mi_smsQueue(a, at).filter((x: any) => x.kind === 'unpaid').length, 0);
     // 실패하면 '직접 보내 주세요' 기록
-    const u2 = [clone({ ...newBookingRow([], 'U3', '2026-12-19', '16:00', T('2026-11-10T10:00:00')), phone: '01077778888', rowNumber: 7, changed: false })];
+    const u2 = [clone({ ...newBookingRow([], 'U3', '2026-12-26', '16:00', T('2026-11-10T10:00:00')), phone: '01077778888', rowNumber: 7, changed: false })];
     gs.mi_sweep(u2, at);
     gs.mi_sendSmsMails_(gs.mi_smsQueue(u2, at), () => { throw new Error('quota'); });
     assert.ok(u2[0].log.some((l: string) => l.includes('미입금 취소 문자 메일 실패(직접 보내 주세요)')));
@@ -764,6 +778,8 @@ console.log('✅ mock interview slot/waitlist/deadline tests passed');
 
   // 4) 타임 추가: 정규 타임 + 추가 타임, 신청·요약·정리에 함께 쓰임
   {
+    setExtraSlots([]);
+    gs.MI.EXTRA_SLOTS = [];
     assert.deepEqual(getExtraSlots(), []);
     assert.equal(isValidSlot('2026-12-26', '15:00'), false);
     setExtraSlots(['2026-12-26 15:00', 'bad', '2026-12-26 15:00']);
@@ -822,6 +838,8 @@ console.log('✅ mock interview slot/waitlist/deadline tests passed');
     assert.ok(gq2.every((q: any) => !q.request.notified));
   }
 
+  setExtraSlots(FIXTURE_EXTRA_SLOTS);
+  gs.MI.EXTRA_SLOTS = [...FIXTURE_EXTRA_SLOTS];
   // 관리자 키: 짧거나 비어 있으면 늘 거절
   assert.equal(gs.mi_adminKeyOk('', ''), false);
   assert.equal(gs.mi_adminKeyOk('short-key', 'short-key'), false);
