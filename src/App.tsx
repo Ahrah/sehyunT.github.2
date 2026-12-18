@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import { SITE, NOTO_SERIF_KR_HREF, ensureStylesheet } from './config/site';
 import { HomeFocusSection } from './components/HomeFocusSection';
-import { HomeMiPopup } from './components/HomeMiPopup';
 import { ProgramsSection } from './components/ProgramsSection';
 import { CART_EVENT, PREVIEW_CART_UID, readCart, safeNext, syncCartOnLogin } from './lib/cart';
 import { isTestMode } from './lib/ebooksApi';
@@ -277,7 +276,6 @@ export default function App() {
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [legalModalType, setLegalModalType] = useState<'privacy' | 'terms' | null>(null);
-  const [miPopupOpen, setMiPopupOpen] = useState(false);
   // 미리보기(테스트 모드)에서만 쓰는 가짜 회원. 실제 사이트에서는 늘 false 입니다.
   const [previewMember] = useState(() => isTestMode() && readPreviewMember() != null);
   const cartUid = user?.uid ?? (previewMember ? PREVIEW_CART_UID : null);
@@ -360,10 +358,10 @@ export default function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [isAdminOpen]);
 
   useEffect(() => {
-    const locked = isAuthModalOpen || isMyPageOpen || (isAdminOpen && user?.email === ADMIN_EMAIL) || legalModalType || miPopupOpen;
+    const locked = isAuthModalOpen || isMyPageOpen || (isAdminOpen && user?.email === ADMIN_EMAIL) || legalModalType;
     document.body.style.overflow = locked ? 'hidden' : 'auto';
     return () => { document.body.style.overflow = 'auto'; };
-  }, [isAuthModalOpen, isMyPageOpen, isAdminOpen, user, legalModalType, miPopupOpen]);
+  }, [isAuthModalOpen, isMyPageOpen, isAdminOpen, user, legalModalType]);
 
   const reveal = reduceMotion ? {} : { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.2 }, transition: { duration: 0.65 } };
 
@@ -375,8 +373,6 @@ export default function App() {
         <AnimatePresence>{isAdminOpen && user?.email === ADMIN_EMAIL && <AdminDashboard onBack={() => setIsAdminOpen(false)} />}</AnimatePresence>
         {legalModalType && <LegalModal isOpen type={legalModalType} onClose={() => setLegalModalType(null)} />}
       </Suspense>
-
-      <HomeMiPopup onOpenChange={setMiPopupOpen} />
 
       <Navbar user={user} previewMember={previewMember} cartCount={cartCount} onOpenAuth={() => setIsAuthModalOpen(true)} onOpenAdmin={() => setIsAdminOpen(true)} onOpenMyPage={() => setIsMyPageOpen(true)} />
 
