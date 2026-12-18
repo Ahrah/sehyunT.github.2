@@ -12,7 +12,7 @@ import {
   publicSlots,
   newBookingRow,
   normalizePhone,
-  slotBookingClosesAt,
+  isSlotBookingClosed,
   summarize,
   sortSlots,
   sweep,
@@ -258,7 +258,7 @@ export function mockSubmit(form: MiForm, now: number): SubmitResponse {
   if (errors.length) return { ok: false, error: errors.join(' ') };
   const picks = sortSlots(form.slots);
   if (!picks.length) return { ok: false, error: '고른 타임이 없습니다.' };
-  const closed = picks.find((x) => now >= slotBookingClosesAt(x.date, x.time));
+  const closed = picks.find((x) => isSlotBookingClosed(x.date, x.time, now));
   if (closed) return { ok: false, error: `${closed.date} ${closed.time}은 신청이 마감되었습니다.` };
   const rows = mockSweep(loadRows(), now);
   const phone = normalizePhone(form.phone);

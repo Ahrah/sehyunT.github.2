@@ -43,6 +43,8 @@ var MI = {
   /** 서류 기한까지 서류가 없으면 확정을 취소할지. 세연님 11/3 결정: 서류 없이도 면접은 그대로 진행합니다(당일 즉석 질문). */
   CANCEL_WITHOUT_DOCS: false,
   BOOKING_CLOSE_MS: 24 * 60 * 60 * 1000,
+  /** 세연님 12/19 결정: 모든 면접 타임 마감(일반 신청·대기 신청 모두 받지 않음). src/lib/mockInterview.ts ALL_SLOTS_CLOSED 와 같아야 합니다. */
+  ALL_CLOSED: true,
   PHOTO_CONSENT_REQUIRED: true,
   /** 확정·대기 승격 때 세연님에게 알림 메일을 보낼지 */
   NOTIFY_OWNER: true,
@@ -148,6 +150,8 @@ function mi_allSlots() {
   return out.sort(function (a, b) { return mi_slotStart(a.date, a.time) - mi_slotStart(b.date, b.time); });
 }
 function mi_bookingClosesAt(date, time) { return mi_slotStart(date, time) - MI.BOOKING_CLOSE_MS; }
+/** 이 타임이 마감되었는지(전체 마감이거나 면접 시작 24시간 전이 지남). src/lib/mockInterview.ts isSlotBookingClosed 와 같음 */
+function mi_isBookingClosed(date, time, now) { return MI.ALL_CLOSED || now >= mi_bookingClosesAt(date, time); }
 function mi_baseDocsDeadline(date) {
   return Date.parse(date + 'T00:00:00+09:00') - (MI.DOCS_DAYS_BEFORE - 1) * 86400000 - 1;
 }
@@ -189,7 +193,7 @@ function mi_summarize(rows, now) {
     return {
       date: date, time: time, capacity: MI.CAPACITY, left: left, waitlist: waitlist,
       wait: left === 0 || waitlist > 0 || mi_isGated(rows, date, time) || mi_isWaitlistClosed(date, time),
-      closed: now >= mi_bookingClosesAt(date, time)
+      closed: mi_isBookingClosed(date, time, now)
     };
   });
 }
@@ -323,7 +327,7 @@ function mi_sweep(rows, now) {
   mi_allSlots().forEach(function (s) {
     var date = s.date, time = s.time;
     (function () {
-      if (now >= mi_bookingClosesAt(date, time)) return;
+      if (mi_isBookingClosed(date, time, now)) return;
       if (mi_isGated(rows, date, time)) return;
       var slot = mi_slotRows(rows, date, time);
       var releasing =
@@ -820,7 +824,7 @@ function doPost(e) {
   // 추가 오픈 신청만 한 경우는 화면이 action 'extraRequest' 로 따로 보냅니다. 여기에는 정규 타임이 하나 이상 있어야 합니다.
   var picks = mi_slotsOf(f).slice().sort(function (a, b) { return mi_slotStart(a.date, a.time) - mi_slotStart(b.date, b.time); });
   if (!picks.length) return mi_json_({ ok: false, error: '고른 타임이 없습니다.' });
-  var closed = picks.filter(function (x) { return now >= mi_bookingClosesAt(x.date, x.time); })[0];
+  var closed = picks.filter(function (x) { return mi_isBookingClosed(x.date, x.time, now); })[0];
   if (closed) return mi_json_({ ok: false, error: closed.date + ' ' + closed.time + '은 신청이 마감되었습니다.' });
 
   var lock = LockService.getScriptLock();

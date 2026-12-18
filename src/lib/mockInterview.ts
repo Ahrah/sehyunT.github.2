@@ -165,6 +165,24 @@ export function slotBookingClosesAt(date: string, time: string): number {
   return slotStart(date, time) - MI_CONFIG.bookingCloseMs;
 }
 
+/**
+ * 세연님 12/19 결정: 모든 면접 타임 마감. true 이면 모든 타임(관리자 추가 타임 포함)이 '마감'으로 보이고,
+ * 일반 신청과 대기 신청을 모두 받지 않습니다. 다시 받으려면 false 로 바꿉니다. Code.gs MI.ALL_CLOSED 와 같아야 합니다.
+ */
+let allSlotsClosed = true;
+export function areAllSlotsClosed(): boolean {
+  return allSlotsClosed;
+}
+/** 테스트에서만 전체 마감을 끄고 예전 규칙(면접 24시간 전 마감)을 확인할 때 씁니다. */
+export function setAllSlotsClosedForTest(value: boolean): void {
+  allSlotsClosed = value;
+}
+
+/** 이 타임이 마감되었는지(전체 마감이거나 면접 시작 24시간 전이 지남) */
+export function isSlotBookingClosed(date: string, time: string, now: number): boolean {
+  return allSlotsClosed || now >= slotBookingClosesAt(date, time);
+}
+
 /** 면접 날짜 7일 전 23:59:59.999 KST */
 export function baseDocsDeadline(date: string): number {
   const dayStartKst = Date.parse(`${date}T00:00:00+09:00`);
@@ -223,7 +241,7 @@ export function summarize(rows: readonly MiRow[], now: number): SlotSummary[] {
         left,
         waitlist,
         wait: left === 0 || waitlist > 0 || isGated(rows, date, time) || isWaitlistClosed(date, time),
-        closed: now >= slotBookingClosesAt(date, time),
+        closed: isSlotBookingClosed(date, time, now),
       });
     }
   }
@@ -392,7 +410,7 @@ export function sweep(input: readonly MiRow[], now: number): MiRow[] {
   //   '확인 필요'로 바뀌어 빈 자리는 세연님이 확정·환불을 정할 때까지 올리지 않습니다.
   for (const { date, time } of allSlots()) {
     {
-      if (now >= slotBookingClosesAt(date, time)) continue;
+      if (isSlotBookingClosed(date, time, now)) continue;
       if (isGated(rows, date, time)) continue;
       const slot = slotRows(rows, date, time);
       const releasing =
