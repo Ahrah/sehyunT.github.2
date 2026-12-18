@@ -56,10 +56,13 @@ import {
   UNPAID_CANCEL_TEXT,
   CANCEL_INQUIRY,
   ADMIN_CANCEL_REASON,
+  setAllSlotsClosedForTest,
 } from '../src/lib/mockInterview';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const T = (s: string) => Date.parse(`${s}+09:00`);
+// 기존 규칙은 전체 마감 전 동작을 확인합니다. 전체 마감은 파일 끝(또는 따로)에서 확인합니다.
+setAllSlotsClosedForTest(false);
 const HOUR = 3600000;
 
 /* ---- 오픈 시각 ---- */
@@ -273,6 +276,7 @@ const code = fs.readFileSync(path.join(__dirname, '../apps-script/mock-interview
 const sandbox: { module: { exports: Record<string, any> } } = { module: { exports: {} } };
 vm.runInNewContext(code, sandbox);
 const gs = sandbox.module.exports;
+gs.MI.ALL_CLOSED = false;
 assert.equal(gs.MI.OPEN_AT, MI_CONFIG.openAt);
 assert.deepEqual([...gs.MI.DATES], [...MI_CONFIG.dates]);
 assert.deepEqual([...gs.MI.TIMES], [...MI_CONFIG.times]);

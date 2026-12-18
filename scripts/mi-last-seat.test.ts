@@ -4,14 +4,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { MI_CONFIG, type MiRow, allSlots, lastSeatSlot, setExtraSlots, isWaitlistClosed } from '../src/lib/mockInterview';
+import { MI_CONFIG, type MiRow, allSlots, lastSeatSlot, setExtraSlots, isWaitlistClosed, setAllSlotsClosedForTest } from '../src/lib/mockInterview';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const code = fs.readFileSync(path.join(__dirname, '../apps-script/mock-interview/Code.gs'), 'utf-8');
 const sandbox: { module: { exports: Record<string, any> }; console: Console } = { module: { exports: {} }, console };
 vm.runInNewContext(code, sandbox);
 const gs = sandbox.module.exports;
+gs.MI.ALL_CLOSED = false;
 const T = (s: string) => Date.parse(`${s}+09:00`);
+// 기존 규칙은 전체 마감 전 동작을 확인합니다. 전체 마감은 파일 끝(또는 따로)에서 확인합니다.
+setAllSlotsClosedForTest(false);
 const NOW = T('2026-11-10T10:00:00');
 const PHONE = '010-1234-5678';
 const ALERT = 'kakao-bot@example.com';
