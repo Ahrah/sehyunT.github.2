@@ -53,7 +53,7 @@ const classifyResourceCategory = (item: ResourceItem): '대입' | '고입' | '�
   return '대입';
 };
 
-export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenAuth }: { isAdmin?: boolean; onOpenAuth?: () => void }) => {
+export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdmin?: boolean; onOpenSignUp?: () => void }) => {
   const [items, setItems] = useState<ResourceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -980,25 +980,31 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenAuth }: { isAdmin
               <p className="text-sm sm:text-base font-bold text-[#1a4f8b] leading-relaxed">
                 카카오톡 채널 입시는세연쌤에서도 새 글 소식을 볼 수 있어요.
               </p>
-              {!auth.currentUser && (
-                <p className="text-xs sm:text-sm text-[#1a4f8b]/80 mt-2 leading-relaxed">
-                  <button 
-                    onClick={onOpenAuth}
-                    className="underline hover:text-[#1a4f8b] transition-colors font-semibold"
-                  >
-                    회원가입하고 이메일 수신에 동의하면 매주 새 글 알림을 받을 수 있어요.
-                  </button>
+              {!currentUser && (
+                <p className="mt-2 text-xs font-semibold leading-relaxed text-[#1a4f8b]/80 sm:text-sm">
+                  회원가입하고 이메일 수신에 동의하면 매주 새 글 알림을 받을 수 있어요.
                 </p>
               )}
             </div>
-            <a 
-              href={SITE.kakaoChannelUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 px-4 sm:px-6 py-2.5 bg-[#1a4f8b] text-white text-xs sm:text-sm font-bold hover:bg-[#15406f] transition-colors whitespace-nowrap"
-            >
-              채널 추가하기
-            </a>
+            <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:justify-end">
+              <a
+                href={SITE.kakaoChannelUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center whitespace-nowrap bg-[#1a4f8b] px-4 text-xs font-bold text-white transition-colors hover:bg-[#15406f] sm:text-sm"
+              >
+                채널추가하기
+              </a>
+              {!currentUser && onOpenSignUp && (
+                <button
+                  type="button"
+                  onClick={onOpenSignUp}
+                  className="inline-flex min-h-11 items-center whitespace-nowrap border border-[#1a4f8b] px-4 text-xs font-bold text-[#1a4f8b] transition-colors hover:bg-white sm:text-sm"
+                >
+                  회원가입
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
