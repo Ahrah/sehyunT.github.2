@@ -743,3 +743,26 @@ details[open] > summary svg {
     max-width: 72rem;
   }
 }
+
+/* Resources typography only. Its 5xl/6xl heading stays at the original size. */
+#resources { font-size: calc(1rem - 2pt); }
+#resources [class~="text-xs"] { font-size: calc(0.75rem - 2pt); }
+#resources [class~="text-sm"] { font-size: calc(0.875rem - 2pt); }
+#resources [class~="text-base"] { font-size: calc(1rem - 2pt); }
+#resources [class~="text-lg"] { font-size: calc(1.125rem - 2pt); }
+#resources [class~="text-xl"] { font-size: calc(1.25rem - 2pt); }
+#resources [class~="text-2xl"] { font-size: calc(1.5rem - 2pt); }
+#resources [class~="text-3xl"] { font-size: calc(1.875rem - 2pt); }
+#resources [class~="text-[9px]"] { font-size: calc(9px - 2pt); }
+#resources [class~="text-[10px]"] { font-size: calc(10px - 2pt); }
+#resources [class~="text-[14px]"] { font-size: calc(14px - 2pt); }
+#resources [class~="prose-lg"] { font-size: calc(1.125rem - 2pt); }
+@media (min-width: 40rem) {
+  #resources [class~="sm:text-sm"] { font-size: calc(0.875rem - 2pt); }
+  #resources [class~="sm:text-base"] { font-size: calc(1rem - 2pt); }
+  #resources [class~="sm:text-lg"] { font-size: calc(1.125rem - 2pt); }
+  #resources [class~="sm:text-2xl"] { font-size: calc(1.5rem - 2pt); }
+}
+@media (min-width: 48rem) {
+  #resources [class~="md:text-4xl"] { font-size: calc(2.25rem - 2pt); }
+}
