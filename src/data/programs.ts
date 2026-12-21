@@ -26,8 +26,6 @@ export type ProgramGroup = {
   id: string;
   number: string;
   eyebrow: string;
-  title: string;
-  intro: string;
   cards: ProgramCard[];
 };
 
@@ -66,8 +64,6 @@ export const programGroups: ProgramGroup[] = [
     id: 'middle',
     number: '01',
     eyebrow: '중학생',
-    title: '중학생 때는 공부 습관과 진로를 함께 봅니다',
-    intro: '중1·중2에는 공부 습관과 관심 분야를 살피고, 중3 겨울에는 고등학교 입학을 준비합니다.',
     cards: [
       {
         id: 'program-self-study',
@@ -151,8 +147,6 @@ export const programGroups: ProgramGroup[] = [
     id: 'admission',
     number: '02',
     eyebrow: '고입 준비',
-    title: '특목·자사고 서류부터 면접까지',
-    intro: '중3 여름방학 자소서부터 원서 접수 뒤 면접까지 이어서 맡습니다.',
     cards: [
       {
         id: 'program-essay',
@@ -241,8 +235,6 @@ export const programGroups: ProgramGroup[] = [
     id: 'high',
     number: '03',
     eyebrow: '고등학생',
-    title: '과목 선택, 생기부, 수시 지원을 이어서 봅니다',
-    intro: '고1·고2에는 과목 선택과 생기부를, 고3 1학기에는 수시 지원 전략을 같이 고민합니다.',
     cards: [
       {
         id: 'program-subject',
