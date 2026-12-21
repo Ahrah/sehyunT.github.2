@@ -766,3 +766,11 @@ details[open] > summary svg {
 @media (min-width: 48rem) {
   #resources [class~="md:text-4xl"] { font-size: calc(2.25rem - 2pt); }
 }
+
+/* Give Resources slightly wider side gutters than the other home sections. */
+@media (min-width: 64rem) {
+  #resources > .resources-content {
+    width: min(100%, calc(100vw - 10rem));
+    max-width: 70rem;
+  }
+}

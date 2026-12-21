@@ -901,8 +901,8 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdm
     });
 
   return (
-    <section id="resources" className="py-40 px-6 lg:px-8 bg-brand-secondary scroll-mt-20">
-      <div className="max-w-7xl mx-auto">
+    <section id="resources" className="py-40 px-7 lg:px-8 bg-brand-secondary scroll-mt-20">
+      <div className="resources-content max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-24 pb-12 border-b-2 border-brand-text/10">
           <div>
             <div className="space-y-4">
@@ -1074,7 +1074,7 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdm
                         </div>
                       )}
                     </div>
-                    <h3 className="text-xl font-extrabold tracking-tight mb-2 group-hover:text-brand-accent transition-colors flex items-center gap-2">
+                    <h3 className="text-xl font-bold tracking-tight mb-2 group-hover:text-brand-accent transition-colors flex items-center gap-2">
                       {item.locked && <Lock size={16} className="text-brand-accent shrink-0" />}
                       {item.title}
                     </h3>
@@ -1604,7 +1604,7 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdm
                     {selectedArticle.createdAt?.toDate ? selectedArticle.createdAt.toDate().toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' }) : 'N/A'}
                   </span>
                 </div>
-                <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight mb-4 leading-tight">{selectedArticle.title}</h2>
+                <h2 className="text-3xl md:text-4xl font-extrabold uppercase tracking-tight mb-4 leading-tight">{selectedArticle.title}</h2>
                 {selectedArticle.description && (
                   <p className="text-sm text-brand-gray leading-relaxed mb-8">
                     {selectedArticle.description}
