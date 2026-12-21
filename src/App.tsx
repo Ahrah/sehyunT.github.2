@@ -206,10 +206,10 @@ const StrategyMap = () => {
         <div className="grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
           <div><p className="section-label text-brand-coral">What Matters</p><h3 className="mt-7 text-4xl font-black leading-[1.05] tracking-[-0.06em] sm:text-6xl">좋은 전략은<br />학생을 닮아야<br />합니다.</h3></div>
           <div className="lg:pt-10">
-            <p className="belief-quote text-2xl text-white sm:text-3xl">"학생에게 필요한 것은 자신의 질문을 만들고 여러 관점에서 자료를 읽으며 끝까지 생각해보는 경험입니다. 그럴듯한 활동의 개수보다 이 경험이 더 중요합니다. 그 과정이 쌓이면 기록에서는 탐구의 깊이가 보이고, 면접에서는 짧은 시간 안에도 자신의 생각을 설명할 수 있습니다."</p>
+            <p className="belief-quote text-2xl text-white sm:text-3xl">"학생에게 필요한 것은 자신의 질문을 만들고 여러 관점에서 자료를 읽으며 끝까지 생각해보는 경험입니다. 그럴듯한 활동의 개수보다 이 경험이 더 중요합니다.<br />그 과정이 쌓이면 기록에서는 탐구의 깊이가 보이고, 면접에서는 짧은 시간 안에도 자신의 생각을 설명할 수 있습니다."</p>
             <div className="mt-12 grid gap-8 border-t border-white/15 pt-10 sm:grid-cols-2">
               <div><h4 className="text-xl font-black">깊어지는 탐구</h4><p className="mt-3 text-sm leading-7 text-white/70">넓은 관심사에서 출발해 질문을 좁히고, 자료를 비교하며 한 단계 더 깊은 후속 탐구로 나아갑니다.</p></div>
-              <div><h4 className="text-xl font-black">생각을 설명하는 힘</h4><p className="mt-3 text-sm leading-7 text-white/70">결과물을 대신 만들지 않습니다. 학생이 근거를 찾고 판단하고, 자신의 생각을 기록과 말로 설명할 수 있게 훈련합니다.</p></div>
+              <div><h4 className="text-xl font-black">스스로 설명하는 힘</h4><p className="mt-3 text-sm leading-7 text-white/70">학생이 근거를 찾고 판단하고, 자신의 생각을 기록과 말로 설명할 수 있게 훈련합니다.</p></div>
             </div>
           </div>
         </div>

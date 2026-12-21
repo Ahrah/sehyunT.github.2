@@ -123,9 +123,9 @@ const homePageContent = `
             </p>
           </div>
           <div>
-            <h3 class="text-2xl font-black mb-6 uppercase tracking-tight">생각을 설명하는 힘</h3>
+            <h3 class="text-2xl font-black mb-6 uppercase tracking-tight">스스로 설명하는 힘</h3>
             <p class="text-xl text-brand-gray leading-relaxed font-normal max-w-2xl">
-              결과물을 대신 만들지 않습니다. 학생이 근거를 찾고 판단하고, 자신의 생각을 기록과 말로 설명할 수 있게 훈련합니다.
+              학생이 근거를 찾고 판단하고, 자신의 생각을 기록과 말로 설명할 수 있게 훈련합니다.
             </p>
           </div>
         </div>
