@@ -39,7 +39,7 @@ const ADMIN_EMAIL = SITE.adminEmail;
 const strategySteps = [
   { number: '01', title: '관심사를 살핍니다', label: 'Discover', text: '다양한 진로 분야를 제시하고, 학생의 관심을 바탕으로 진로 방향을 정합니다.' },
   { number: '02', title: '질문을 좁힙니다', label: 'Define', text: '진로에 맞는 목표 학교와 전형을 정하고, 탐구 주제를 선정합니다.' },
-  { number: '03', title: '탐구를 깊게 만듭니다', label: 'Design', text: '중3 여름방학부터 자기소개서를 첨삭합니다.' },
+  { number: '03', title: '탐구를 깊게 만듭니다', label: 'Design', text: '각 학년에 맞는 깊이의 탐구를 만들어갑니다.' },
   { number: '04', title: '직접 연구하고 정리합니다', label: 'Do', text: '12월 모의면접으로 실전 면접을 준비합니다.' },
   { number: '05', title: '기록하고 말하는 힘으로 남깁니다', label: 'Refine', text: '고등학교 진학 후 학기 단위로 학생부종합전형 생기부를 관리합니다.' },
 ];
@@ -176,7 +176,7 @@ const StrategyMap = () => {
       <div className="mx-auto grid max-w-7xl gap-16 px-6 sm:px-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-24 lg:px-12">
         <motion.div {...(reduceMotion ? {} : { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.2 }, transition: { duration: 0.65 } })} className="h-fit lg:sticky lg:top-32">
           <p className="section-label text-brand-coral">How We Work</p>
-          <h2 className="mt-7 whitespace-nowrap text-[clamp(1.6rem,7.6vw,2.1rem)] font-black leading-[1.1] tracking-[-0.06em] lg:text-[2.15rem]">합격만이 아닌<br />오래 남는 성장의 설계도</h2>
+          <h2 className="mt-7 break-keep text-[clamp(1.6rem,7.6vw,2.1rem)] font-black leading-[1.1] tracking-[-0.06em] lg:text-[2.15rem]">합격에 더해 목표를 이루기 위한 성장의 설계</h2>
           <p className="mt-8 max-w-md text-base leading-7 text-white/72">질문을 만들고, 범위를 좁히고, 자료를 비교하고, 직접 설명할 수 있을 때까지 탐구의 깊이를 만듭니다.</p>
           <div className="mt-12 hidden lg:block">
             <div className="relative h-1 overflow-hidden rounded-full bg-white/10">
