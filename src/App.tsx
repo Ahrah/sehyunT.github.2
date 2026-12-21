@@ -54,7 +54,9 @@ const Button = ({ children, className = '', variant = 'dark' }: { children: Reac
 };
 
 const BOOKS_LABEL = '입시는세연쌤 books';
-const NAV_PILL_CLASS = 'whitespace-nowrap rounded-full bg-brand-accent px-2.5 py-1 text-sm font-semibold text-white hover:opacity-90';
+const NAV_PILL_CLASS = 'whitespace-nowrap rounded-full px-2.5 py-1 text-sm font-semibold text-white hover:opacity-90';
+const BOOKS_PILL_CLASS = `${NAV_PILL_CLASS} bg-brand-accent`;
+const CONSULT_PILL_CLASS = `${NAV_PILL_CLASS} bg-black ring-1 ring-inset ring-white/25`;
 
 const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpenMyPage }: { user: AuthUser | null; previewMember: boolean; cartCount: number; onOpenAuth: () => void; onOpenAdmin: () => void; onOpenMyPage: () => void }) => {
   const [scrolled, setScrolled] = useState(false);
@@ -101,8 +103,8 @@ const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpe
         <div className="hidden items-center gap-6 xl:gap-8 lg:flex lg:max-[1279px]:gap-4">
           {links.map(([label, href]) => <a key={href} href={href} className="whitespace-nowrap text-sm font-semibold text-brand-ink/70 hover:text-brand-ink">{label}</a>)}
           <div className="flex shrink-0 items-center gap-2">
-            <a href="/ebooks/" className={NAV_PILL_CLASS}>{BOOKS_LABEL}</a>
-            <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer" className={NAV_PILL_CLASS}>상담 신청</a>
+            <a href="/ebooks/" className={BOOKS_PILL_CLASS}>{BOOKS_LABEL}</a>
+            <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer" className={CONSULT_PILL_CLASS}>상담 신청</a>
           </div>
           <a href={SITE.collabInquiryUrl} target="_blank" rel="noopener" className="whitespace-nowrap text-xs font-medium text-brand-ink/45 hover:text-brand-ink/70">협업 문의</a>
           {(user || previewMember) && (
@@ -144,8 +146,8 @@ const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpe
             <div className="flex min-h-[80vh] flex-col justify-center gap-7">
               {links.map(([label, href], index) => <a key={href} href={href} onClick={() => closeAnd()} className="flex items-center gap-4 text-4xl font-black tracking-[-0.05em]"><span className="text-xs text-brand-coral">0{index + 1}</span>{label}</a>)}
               <div className="flex flex-wrap items-center gap-2">
-                <a href="/ebooks/" onClick={() => closeAnd()} className={NAV_PILL_CLASS}>{BOOKS_LABEL}</a>
-                <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer" onClick={() => closeAnd()} className={NAV_PILL_CLASS}>상담 신청</a>
+                <a href="/ebooks/" onClick={() => closeAnd()} className={BOOKS_PILL_CLASS}>{BOOKS_LABEL}</a>
+                <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer" onClick={() => closeAnd()} className={CONSULT_PILL_CLASS}>상담 신청</a>
               </div>
               <a href={SITE.collabInquiryUrl} target="_blank" rel="noopener" onClick={() => closeAnd()} className="text-sm font-medium text-white/45">협업 문의</a>
               <div className="mt-5 border-t border-white/15 pt-7">
