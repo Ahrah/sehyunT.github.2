@@ -113,7 +113,7 @@ const homePageContent = `
       <div class="max-w-7xl mx-auto">
         <p class="text-xs uppercase tracking-[0.5em] text-brand-accent font-black mb-8">What Matters</p>
         <h2 class="text-5xl md:text-7xl font-black leading-[1.1] tracking-tighter text-brand-text mb-12">
-          좋은 전략은<br />학생을 닮아야 합니다.
+          좋은 전략은 학생을 닮는다
         </h2>
         <div class="space-y-12">
           <div>
