@@ -54,6 +54,7 @@ const Button = ({ children, className = '', variant = 'dark' }: { children: Reac
 };
 
 const BOOKS_LABEL = '입시는세연쌤 books';
+const NAV_PILL_CLASS = 'whitespace-nowrap rounded-full bg-brand-accent px-2.5 py-1 text-sm font-semibold text-white hover:opacity-90';
 
 const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpenMyPage }: { user: AuthUser | null; previewMember: boolean; cartCount: number; onOpenAuth: () => void; onOpenAdmin: () => void; onOpenMyPage: () => void }) => {
   const [scrolled, setScrolled] = useState(false);
@@ -99,7 +100,10 @@ const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpe
 
         <div className="hidden items-center gap-6 xl:gap-8 lg:flex lg:max-[1279px]:gap-4">
           {links.map(([label, href]) => <a key={href} href={href} className="whitespace-nowrap text-sm font-semibold text-brand-ink/70 hover:text-brand-ink">{label}</a>)}
-          <a href="/ebooks/" className="whitespace-nowrap rounded-full bg-brand-accent px-2.5 py-1 text-sm font-semibold text-white hover:opacity-90">{BOOKS_LABEL}</a>
+          <div className="flex shrink-0 items-center gap-2">
+            <a href="/ebooks/" className={NAV_PILL_CLASS}>{BOOKS_LABEL}</a>
+            <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer" className={NAV_PILL_CLASS}>상담 신청</a>
+          </div>
           <a href={SITE.collabInquiryUrl} target="_blank" rel="noopener" className="whitespace-nowrap text-xs font-medium text-brand-ink/45 hover:text-brand-ink/70">협업 문의</a>
           {(user || previewMember) && (
             <button onClick={onOpenMyPage} aria-label={`장바구니 ${cartCount}권`} className="relative text-brand-ink/70 hover:text-brand-accent">
@@ -117,7 +121,6 @@ const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpe
               <button onClick={logout} aria-label="로그아웃" className="text-brand-ink/50 hover:text-brand-accent"><LogOut size={17} /></button>
             </div>
           ) : !previewMember && <button onClick={onOpenAuth} className="whitespace-nowrap text-sm font-bold text-brand-ink/65 hover:text-brand-ink">로그인</button>}
-          <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer"><Button className="min-h-12 whitespace-nowrap px-6 lg:max-[1279px]:px-5">상담 신청 <ArrowUpRight size={16} /></Button></a>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 lg:hidden max-[359px]:gap-1.5">
@@ -140,13 +143,15 @@ const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpe
             </div>
             <div className="flex min-h-[80vh] flex-col justify-center gap-7">
               {links.map(([label, href], index) => <a key={href} href={href} onClick={() => closeAnd()} className="flex items-center gap-4 text-4xl font-black tracking-[-0.05em]"><span className="text-xs text-brand-coral">0{index + 1}</span>{label}</a>)}
-              <a href="/ebooks/" onClick={() => closeAnd()} className="flex items-center gap-4 text-4xl font-black tracking-[-0.05em] text-brand-coral"><span className="text-xs">0{links.length + 1}</span>{BOOKS_LABEL}</a>
+              <div className="flex flex-wrap items-center gap-2">
+                <a href="/ebooks/" onClick={() => closeAnd()} className={NAV_PILL_CLASS}>{BOOKS_LABEL}</a>
+                <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer" onClick={() => closeAnd()} className={NAV_PILL_CLASS}>상담 신청</a>
+              </div>
               <a href={SITE.collabInquiryUrl} target="_blank" rel="noopener" onClick={() => closeAnd()} className="text-sm font-medium text-white/45">협업 문의</a>
               <div className="mt-5 border-t border-white/15 pt-7">
                 {user || previewMember ? <button onClick={() => closeAnd(onOpenMyPage)} className="mr-6 text-base font-bold">마이페이지 · 장바구니{cartCount > 0 ? ` ${cartCount}` : ''}</button> : <button onClick={() => closeAnd(onOpenAuth)} className="mr-6 text-base font-bold">로그인</button>}
                 {isAdmin && <button onClick={() => closeAnd(onOpenAdmin)} className="text-base font-bold text-brand-coral">관리자</button>}
               </div>
-              <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer"><Button variant="light" className="w-full">상담 신청하기 <ArrowRight size={17} /></Button></a>
             </div>
           </motion.div>
         )}
