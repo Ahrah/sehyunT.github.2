@@ -224,6 +224,21 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdm
   }, []);
 
   useEffect(() => {
+    if (loading) return;
+    const link = new URL(window.location.href);
+    const articleId = link.searchParams.get('read');
+    if (!articleId) return;
+    const item = items.find(resource => resource.id === articleId && resource.fileType === 'article'
+      && !resource.locked && !resource.membersOnly);
+    if (item) {
+      setSelectedTab(classifyResourceCategory(item));
+      setSelectedArticle(item);
+    }
+    link.searchParams.delete('read');
+    window.history.replaceState(window.history.state, '', link);
+  }, [loading, items]);
+
+  useEffect(() => {
     if (!loading && window.location.hash === '#resources') {
       window.setTimeout(() => document.getElementById('resources')?.scrollIntoView({ block: 'start' }), 100);
     }
@@ -1126,6 +1141,17 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdm
                 </div>
 
                 <div className="flex items-center gap-4 w-full md:w-auto md:shrink-0 pt-6 md:pt-0 border-t md:border-transparent border-brand-light-gray">
+                  {item.fileType === 'article' && !item.locked && !item.membersOnly ? (
+                    <a
+                      href={`/resources/${encodeURIComponent(item.id)}.html`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${item.title} 읽기 (새 탭)`}
+                      className="flex-1 md:flex-initial h-12 px-6 bg-brand-text text-brand-bg hover:bg-brand-accent transition-all text-xs font-black uppercase tracking-widest flex items-center justify-center gap-3"
+                    >
+                      <BookOpen size={14} /> Read Article
+                    </a>
+                  ) : (
                   <button 
                     onClick={() => handleDownload(item)}
                     className="flex-1 md:flex-initial h-12 px-6 bg-brand-text text-brand-bg hover:bg-brand-accent transition-all text-xs font-black uppercase tracking-widest flex items-center justify-center gap-3 cursor-pointer"
@@ -1142,6 +1168,7 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdm
                       <><Download size={14} /> Download File</>
                     )}
                   </button>
+                  )}
                   {isAdmin && (
                     <>
                       <button 
