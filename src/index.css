@@ -192,6 +192,30 @@ p { text-wrap: pretty; }
   .program-map-title { font-size: 2.15rem; }
 }
 
+.program-map-foundation {
+  width: 100%;
+  table-layout: fixed;
+  margin-bottom: 1.75rem;
+  border: 1px solid #cfc9c0;
+  background: #efece7;
+}
+
+.program-map-foundation caption {
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+  background: #3b3936;
+  color: #fff;
+}
+
+.program-map-foundation caption span,
+.program-map-foundation caption strong { display: block; }
+.program-map-foundation caption span { font-size: 0.72rem; opacity: 0.85; }
+.program-map-foundation caption strong { margin-top: 0.2rem; font-size: 1rem; }
+.program-map-foundation th,
+.program-map-foundation td { border-top: 1px solid #cfc9c0; padding: 0.35rem; }
+.program-map-foundation th { text-align: left; width: clamp(4.7rem, 19%, 8rem); padding-left: 0.65rem; font-size: 0.82rem; }
+.program-map-foundation .program-map-block { margin: 0; }
+
 .program-map-grid {
   display: none;
 }
@@ -237,7 +261,6 @@ p { text-wrap: pretty; }
   color: #ffffff;
 }
 
-.program-map-phase--q1 { background: #77726c; }
 .program-map-phase--q2 { background: #3b3936; }
 .program-map-phase--q3 { background: #111111; }
 
@@ -460,17 +483,13 @@ p { text-wrap: pretty; }
     min-width: 0;
     grid-template-columns:
       [ph] 5.4rem [gr] 3rem [tk] 3.6rem
-      [a1] minmax(6.6rem, 1fr) [b1] minmax(6.6rem, 1fr)
       [l2] minmax(10.5rem, 2.1fr)
       [a3] minmax(6.4rem, 1.25fr) [b3] minmax(5.6rem, 1fr) [end];
     grid-template-rows:
       [hd] auto
-      [r1] minmax(5.4rem, auto)
-      [r2] minmax(5.4rem, auto)
       [r3] minmax(6.4rem, auto)
       [band] auto
       [r4] minmax(9.5rem, auto)
-      [r5] minmax(5.4rem, auto)
       [r6] minmax(6.4rem, auto)
       [r7] minmax(6.4rem, auto)
       [r8] minmax(6.4rem, auto)
@@ -478,25 +497,20 @@ p { text-wrap: pretty; }
   }
 
   .program-map-bg { z-index: 0; }
-  .program-map-bg--p1 { grid-column: gr / end; grid-row: r1 / r3; background: #efece7; }
   .program-map-bg--p2 { grid-column: gr / end; grid-row: r3 / r6; background: #e5e1db; }
   .program-map-bg--p3 { grid-column: gr / end; grid-row: r6 / end; background: #dbd7d0; }
 
   .program-map-hl { border-top: 1.5px solid #b9b3aa; z-index: 1; }
-  .program-map-hl--r2 { grid-column: gr / end; grid-row: r2; }
   .program-map-hl--r3 { grid-column: gr / end; grid-row: r3; }
   .program-map-hl--r6 { grid-column: gr / end; grid-row: r6; }
   .program-map-hl--r7 { grid-column: gr / end; grid-row: r7; }
   .program-map-hl--r8 { grid-column: gr / end; grid-row: r8; }
-  .program-map-hl--thin-r5,
   .program-map-hl--thin-r9 { border-top: 1px dashed #bdb7ae; }
-  .program-map-hl--thin-r5 { grid-column: tk / end; grid-row: r5; }
   .program-map-hl--thin-r9 { grid-column: tk / end; grid-row: r9; }
 
   .program-map-vl { border-left: 1px solid #cfc9c0; z-index: 1; }
-  .program-map-vl--a1 { grid-column: a1; grid-row: r1 / end; }
-  .program-map-vl--l2 { grid-column: l2; grid-row: r1 / end; }
-  .program-map-vl--a3 { grid-column: a3; grid-row: r1 / end; }
+  .program-map-vl--l2 { grid-column: l2; grid-row: r3 / end; }
+  .program-map-vl--a3 { grid-column: a3; grid-row: r3 / end; }
 
   .program-map-lh {
     display: flex;
@@ -508,7 +522,6 @@ p { text-wrap: pretty; }
   }
   .program-map-lh b { font-weight: 900; font-size: 0.95rem; }
   .program-map-lh span { font-weight: 600; font-size: 0.72rem; color: #666666; }
-  .program-map-lh--1 { grid-column: a1 / l2; grid-row: hd; }
   .program-map-lh--2 { grid-column: l2 / a3; grid-row: hd; }
   .program-map-lh--3 { grid-column: a3 / end; grid-row: hd; }
 
@@ -517,7 +530,6 @@ p { text-wrap: pretty; }
     margin-right: 0.4rem;
     padding: 0 0.7rem;
   }
-  .program-map-phase--q1 { grid-column: ph; grid-row: r1 / r3; }
   .program-map-phase--q2 { grid-column: ph; grid-row: r3 / r6; }
   .program-map-phase--q3 { grid-column: ph; grid-row: r6 / end; }
   .program-map-phase b { font-size: 1.05rem; }
@@ -528,8 +540,6 @@ p { text-wrap: pretty; }
     font-size: 0.95rem;
     padding: 0.65rem 0 0 0.55rem;
   }
-  .program-map-gr--m1 { grid-column: gr; grid-row: r1; }
-  .program-map-gr--m2 { grid-column: gr; grid-row: r2; }
   .program-map-gr--m3 { grid-column: gr; grid-row: r3 / r6; }
   .program-map-gr--h1 { grid-column: gr; grid-row: r6; }
   .program-map-gr--h2 { grid-column: gr; grid-row: r7; }
@@ -544,7 +554,6 @@ p { text-wrap: pretty; }
   }
   .program-map-tk--summer { grid-column: tk; grid-row: r3; }
   .program-map-tk--winter-term { grid-column: tk; grid-row: r4; }
-  .program-map-tk--winter { grid-column: tk; grid-row: r5; }
   .program-map-tk--s1 { grid-column: tk; grid-row: r8; }
   .program-map-tk--s2 { grid-column: tk; grid-row: r9; }
 
@@ -555,14 +564,12 @@ p { text-wrap: pretty; }
   .program-map-cell { display: flex; }
   .program-map-cell .program-map-block { flex: 1; margin: 0.35rem; }
 
-  .program-map-cell--study { grid-column: a1 / l2; grid-row: r1 / r3; }
   .program-map-cell--subject { grid-column: b3; grid-row: r6 / r8; }
   .program-map-cell--essay { grid-column: l2; grid-row: r3; }
   .program-map-ivg { grid-column: l2; grid-row: r4; display: flex; flex-direction: column; margin: 0.2rem 0.35rem; }
   .program-map-ivg .program-map-block { margin: 0 0 0.3rem; }
   .program-map-ivg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; flex: 1; }
   .program-map-ivg-row .program-map-block { margin: 0; }
-  .program-map-cell--prehs { grid-column: a1 / l2; grid-row: r5; }
   .program-map-cell--record { grid-column: a3; grid-row: r6 / r9; }
   .program-map-cell--susi { grid-column: b3; grid-row: r8; }
   .program-map-cell--hs-mock { grid-column: a3 / end; grid-row: r9; }
@@ -613,7 +620,6 @@ p { text-wrap: pretty; }
   .program-map-grid {
     grid-template-columns:
       [ph] 3.3rem [gr] 1.7rem [tk] 2.25rem
-      [a1] minmax(5.7rem, 1.25fr) [b1] minmax(5.7rem, 1.25fr)
       [l2] minmax(8.1rem, 2.15fr)
       [a3] minmax(3.4rem, 1.05fr) [b3] minmax(2.9rem, 0.85fr) [end];
   }
@@ -644,7 +650,6 @@ p { text-wrap: pretty; }
   .program-map-grid {
     grid-template-columns:
       [ph] 3.6rem [gr] 1.95rem [tk] 2.5rem
-      [a1] minmax(6.3rem, 1.2fr) [b1] minmax(6.3rem, 1.2fr)
       [l2] minmax(9.2rem, 2.15fr)
       [a3] minmax(5.3rem, 1.15fr) [b3] minmax(4.7rem, 0.9fr) [end];
   }
@@ -663,7 +668,6 @@ p { text-wrap: pretty; }
   .program-map-grid {
     grid-template-columns:
       [ph] 6.4rem [gr] 3.6rem [tk] 4.4rem
-      [a1] minmax(8.9rem, 1fr) [b1] minmax(8.9rem, 1fr)
       [l2] minmax(10.5rem, 2.1fr)
       [a3] minmax(7.2rem, 1.25fr) [b3] minmax(6.4rem, 1fr) [end];
   }

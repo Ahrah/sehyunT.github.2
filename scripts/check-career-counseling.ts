@@ -284,15 +284,17 @@ assert.equal(programsPublic.includes('학년별로 이어지는 프로그램'), 
 assert.match(programsPublic, /name: '자기주도학습\/진로 컨설팅',\s*period: '중1~중2'/);
 
 const roadmapCss = fs.readFileSync(path.join(root, 'src/index.css'), 'utf-8');
-assert.match(roadmapCss, /\.program-map-cell--study \{\s*grid-column: a1 \/ l2;\s*grid-row: r1 \/ r3;\s*\}/);
 assert.match(roadmapCss, /\.program-map-cell--subject \{\s*grid-column: b3;\s*grid-row: r6 \/ r8;\s*\}/);
-assert.match(roadmapCss, /\.program-map-cell--prehs \{\s*grid-column: a1 \/ l2;\s*grid-row: r5;\s*\}/);
 assert.equal(roadmapCss.includes('.program-map-cell--career'), false);
 
 const roadmapSrc = fs.readFileSync(path.join(root, 'src/components/ProgramRoadmap.tsx'), 'utf-8');
 const stackSrc = roadmapSrc.slice(roadmapSrc.indexOf('className="program-map-stack"'));
-assert.equal((stackSrc.match(/targetId="program-self-study"/g) ?? []).length, 1);
-assert.match(stackSrc, /중3 · 겨울<\/p>\s*<LaneTag>학습·진로<\/LaneTag>\s*<Block[^>]*targetId="program-pre-hs"/);
+const foundation = roadmapSrc.match(/<table className="program-map-foundation">([\s\S]*?)<\/table>/)?.[1] ?? '';
+assert.ok(foundation.includes('기초 다지기 · 중1~중3'));
+assert.match(foundation, /중1~중2<\/th>\s*<td><Block[^>]*targetId="program-self-study"/);
+assert.match(foundation, /중3 겨울<\/th>\s*<td><Block[^>]*targetId="program-pre-hs"/);
+assert.doesNotMatch(stackSrc, /targetId="program-(self-study|pre-hs)"/);
+assert.doesNotMatch(roadmapCss, /\.program-map-cell--(?:study|prehs)\b/);
 assert.match(stackSrc, /고1 · 고2<\/p>\s*<LaneTag>생기부·대입<\/LaneTag>\s*<Block[^>]*targetId="program-subject"/);
 assert.equal(programsPublic.includes('40분'), false);
 assert.equal(programsPublic.includes('비수도권'), false);
