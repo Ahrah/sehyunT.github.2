@@ -46,7 +46,7 @@ function displayPhone(phone: string): string {
 const ROOM_PHOTO_ROWS = [
   { title: '대기실', photos: [{ file: 'room-2.webp', width: 520, height: 390 }, { file: 'room-3.webp', width: 520, height: 243 }] },
   { title: '공통문항실', photos: [{ file: 'room-1.webp', width: 880, height: 660 }, { file: 'room-7.webp', width: 290, height: 620 }] },
-  { title: '면접실', photos: [{ file: 'room-4.webp', width: 520, height: 275 }, { file: 'room-5.webp', width: 465, height: 620 }, { file: 'room-6.webp', width: 520, height: 290 }, { file: 'room-8.webp', width: 640, height: 358 }] },
+  { title: '면접실', photos: [{ file: 'room-4.webp', width: 520, height: 275 }, { file: 'room-6.webp', width: 520, height: 290 }, { file: 'room-8.webp', width: 640, height: 358 }] },
 ];
 
 function InterviewRoomPhotos() {
