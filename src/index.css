@@ -100,8 +100,13 @@ p { text-wrap: pretty; }
   font-family: "Noto Serif KR", serif;
   font-weight: 400;
   letter-spacing: -0.025em;
-  line-height: 1.5;
+  line-height: 1.25;
 }
+
+.belief-quote > span { display: block; }
+
+/* Preserve the original 1.5em baseline step only at the intentional break. */
+.belief-quote > span + span { margin-top: 0.25em; }
 
 .motion-window {
   position: relative;
