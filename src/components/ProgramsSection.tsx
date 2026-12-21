@@ -342,15 +342,9 @@ export function ProgramsSection() {
           {programGroups.map((group) => (
             <section key={group.id} id={`group-${group.id}`} className="scroll-mt-28" aria-labelledby={`${group.id}-title`}>
               <motion.div {...reveal} className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p className="section-label text-brand-accent">
-                    {group.number} · {group.eyebrow}
-                  </p>
-                  <h3 id={`${group.id}-title`} className="mt-3 text-3xl font-black tracking-[-0.045em] sm:text-4xl">
-                    {group.title}
-                  </h3>
-                  <p className="mt-3 max-w-2xl text-sm leading-7 text-brand-ink/58 sm:text-base">{group.intro}</p>
-                </div>
+                <h3 id={`${group.id}-title`} className="section-label text-brand-accent">
+                  {group.number} · {group.eyebrow}
+                </h3>
               </motion.div>
 
               <div className="mt-8 grid gap-4">
