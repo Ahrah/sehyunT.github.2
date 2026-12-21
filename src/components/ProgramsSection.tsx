@@ -224,7 +224,7 @@ export function ProgramsSection() {
               프로그램
             </h2>
           </div>
-          <p className="max-w-2xl text-lg leading-8 text-brand-ink/60 lg:ml-auto">
+          <p className="home-body-copy max-w-2xl text-lg leading-8 text-brand-ink/60 lg:ml-auto">
             중1~고3 로드맵
           </p>
         </motion.div>
