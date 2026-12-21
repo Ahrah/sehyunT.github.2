@@ -76,7 +76,7 @@ export function HomeFocusSection() {
           <div className="relative z-10">
             <p className="section-label text-brand-coral">How We Think</p>
             <h2 className="mt-7 text-5xl font-black leading-[1.08] tracking-[-0.055em] sm:text-7xl">관심사는 넓게.<br />질문은 점점 더 깊게.</h2>
-            <p className="mt-8 max-w-xl text-base leading-8 text-white/65 sm:text-lg">처음부터 전공 하나를 정해 놓고 활동을 끼워 맞추지 않습니다. 여러 관심사에서 출발해 자료를 읽고 비교하면서 질문을 좁히고, 끝에는 학생만의 연구 주제와 설명 가능한 생각을 남깁니다.</p>
+            <p className="home-body-copy mt-8 max-w-xl text-base leading-8 text-white/65 sm:text-lg">처음부터 전공 하나를 정해 놓고 활동을 끼워 맞추지 않습니다. 여러 관심사에서 출발해 자료를 읽고 비교하면서 질문을 좁히고, 끝에는 학생만의 연구 주제와 설명 가능한 생각을 남깁니다.</p>
             <div className="mt-10 flex flex-wrap gap-2 text-xs font-bold text-white/65">
               <span className="rounded-full border border-white/15 px-4 py-2">관심</span>
               <span className="rounded-full border border-white/15 px-4 py-2">질문</span>
