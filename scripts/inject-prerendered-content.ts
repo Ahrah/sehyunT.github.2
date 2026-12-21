@@ -29,12 +29,12 @@ const homePageContent = `
           학생마다 다른 길을 설계합니다
         </div>
         <div class="[container-type:inline-size]">
-          <p class="mb-3 text-base font-semibold sm:text-lg">중3부터 고3까지</p>
-          <h1 class="mb-8 text-[clamp(1rem,8.5cqw,4.25rem)] font-black leading-[1.08] tracking-[-0.065em]">
+          <p class="mb-3 text-base font-semibold [letter-spacing:-0.055em] [word-spacing:0.055em] sm:text-lg">중3부터 고3까지</p>
+          <h1 class="mb-8 text-[clamp(1rem,8.5cqw,4.25rem)] font-black leading-[1.08] [letter-spacing:-0.07em] [word-spacing:0.07em]">
             <span class="text-brand-accent whitespace-nowrap">입시 전략과 실행을 함께</span>
           </h1>
         </div>
-        <p class="text-lg md:text-xl text-brand-gray leading-relaxed max-w-xl mb-12 font-normal">
+        <p class="text-lg md:text-xl text-brand-gray leading-relaxed max-w-xl mb-12 font-normal [letter-spacing:-0.035em] [word-spacing:0.035em]">
           학생이 스스로 답을 찾을 수 있도록, 무엇을 더 알아보고 어떻게 준비할지 함께 고민합니다. 그 고민의 과정이 자소서와 학생부, 면접에서 드러나도록 합니다.
         </p>
         <nav aria-label="컨설팅 바로가기" class="flex flex-wrap gap-3">
