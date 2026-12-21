@@ -100,7 +100,7 @@ p { text-wrap: pretty; }
   font-family: "Noto Serif KR", serif;
   font-weight: 400;
   letter-spacing: -0.025em;
-  line-height: 1.78;
+  line-height: 1.5;
 }
 
 .motion-window {
