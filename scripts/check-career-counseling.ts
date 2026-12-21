@@ -487,7 +487,7 @@ for (const name of ['doc', 'getDoc', 'addDoc', 'collection', 'serverTimestamp', 
   assert.equal(firestoreApiSrc.includes(name), true, `firestoreApi missing ${name}`);
 }
 
-assert.equal(appSrc.includes("['진로 컨설팅', '/jinro-counseling/']"), true);
+assert.match(appSrc, /\['진로 컨설팅 신청', '\/jinro-counseling\/'\],\s*\['모의면접 신청', '\/mock-interview\/'\]/);
 assert.equal(appSrc.includes('협업 문의'), true);
 assert.equal(appSrc.includes('SITE.collabInquiryUrl'), true);
 assert.equal(appSrc.includes('rel="noopener"'), true);
