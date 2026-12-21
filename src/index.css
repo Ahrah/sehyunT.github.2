@@ -735,3 +735,11 @@ details[open] > summary svg {
   background: #f7f5f2;
   border-block: 1px solid rgb(28 34 40 / 0.06);
 }
+
+/* Wider side gutters on the homepage without narrowing the section backgrounds. */
+@media (min-width: 1024px) {
+  .home-width-scope :is([class~="max-w-7xl"], [class~="max-w-[1440px]"]) {
+    width: min(100%, calc(100vw - 9rem));
+    max-width: 72rem;
+  }
+}
