@@ -176,7 +176,7 @@ const StrategyMap = () => {
         <motion.div {...(reduceMotion ? {} : { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.2 }, transition: { duration: 0.65 } })} className="h-fit lg:sticky lg:top-32">
           <p className="section-label text-brand-coral">How We Work</p>
           <h2 className="mt-7 break-keep text-[clamp(1.6rem,7.6vw,2.1rem)] font-black leading-[1.1] tracking-[-0.06em] lg:text-[2.15rem]">합격에 더해 목표를 이루기 위한 성장의 설계</h2>
-          <p className="mt-8 max-w-md text-base leading-7 text-white/72">질문을 만들고, 범위를 좁히고, 자료를 비교하고, 직접 설명할 수 있을 때까지 탐구의 깊이를 만듭니다.</p>
+          <p className="home-body-copy mt-8 max-w-md text-base leading-7 text-white/72">질문을 만들고, 범위를 좁히고, 자료를 비교하고, 직접 설명할 수 있을 때까지 탐구의 깊이를 만듭니다.</p>
           <div className="mt-12 hidden lg:block">
             <div className="relative h-1 overflow-hidden rounded-full bg-white/10">
               <motion.div className="absolute inset-y-0 left-0 w-full origin-left bg-brand-coral" animate={{ scaleX: (activeStep + 1) / strategySteps.length }} style={{ transformOrigin: 'left center' }} transition={reduceMotion ? { duration: 0 } : { duration: 0.45 }} />
@@ -193,7 +193,7 @@ const StrategyMap = () => {
                 <div>
                   <p className="text-[11px] font-black uppercase tracking-[0.28em] text-white/70">{step.label}</p>
                   <h3 className="mt-5 text-3xl font-black tracking-[-0.04em] sm:text-5xl">{step.title}</h3>
-                  <p className="mt-7 max-w-xl text-base leading-8 text-white/78 sm:text-lg">{step.text}</p>
+                  <p className="home-body-copy mt-7 max-w-xl text-base leading-8 text-white/78 sm:text-lg">{step.text}</p>
                 </div>
               </motion.div>
             </div>
@@ -384,7 +384,7 @@ export default function App() {
               <h1 className="mt-3 text-[clamp(1rem,8.5cqw,4.25rem)] font-black leading-[1.08] [letter-spacing:-0.07em] [word-spacing:0.07em]">
                 <span className="hero-emphasis hero-step-line">입시 전략과 실행을 함께</span>
               </h1>
-              <p className="mt-9 max-w-2xl text-lg font-medium leading-[1.9] text-brand-ink/68 sm:text-xl">학생이 스스로 답을 찾을 수 있도록, 무엇을 더 알아보고 어떻게 준비할지 함께 고민합니다. 그 고민의 과정이 자소서와 학생부, 면접에서 드러나도록 합니다.</p>
+              <p className="home-body-copy mt-9 max-w-2xl text-lg font-medium leading-[1.9] text-brand-ink/68 sm:text-xl">학생이 스스로 답을 찾을 수 있도록, 무엇을 더 알아보고 어떻게 준비할지 함께 고민합니다. 그 고민의 과정이 자소서와 학생부, 면접에서 드러나도록 합니다.</p>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
                 <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer"><Button className="w-full sm:w-auto">상담 신청하기 <ArrowRight size={17} /></Button></a>
                 <a href="#programs"><Button variant="line" className="w-full bg-white/35 sm:w-auto">프로그램 살펴보기 <ChevronDown size={17} /></Button></a>
@@ -406,7 +406,7 @@ export default function App() {
                 </div>
               </div>
               <div className="absolute -bottom-7 -left-3 max-w-[260px] rounded-3xl bg-white p-5 shadow-xl sm:-left-10 sm:p-6">
-                <p className="text-sm font-normal leading-6 [letter-spacing:-0.05em] [word-spacing:0.05em]">특목자사고/최상위권 학생부종합전형 전문</p>
+                <p className="text-sm font-bold leading-6 [letter-spacing:-0.05em] [word-spacing:0.05em]">특목자사고/최상위권 학생부종합전형 전문</p>
               </div>
             </div>
           </div>
@@ -432,7 +432,7 @@ export default function App() {
           <motion.div {...reveal} className="relative mx-auto max-w-5xl text-center">
             <p className="section-label">Start Here</p>
             <h2 className="mt-7 text-5xl font-black leading-[1.02] tracking-[-0.065em] sm:text-7xl lg:text-8xl">1:1 상담 신청하기</h2>
-            <p className="mx-auto mt-7 max-w-2xl text-lg font-medium leading-8 text-brand-ink/65">학생이 지금 어떤 부분에서 어려움을 겪고 있는지 알려주시면, 무엇부터 확인하고 어떤 방식으로 준비하면 좋을지 안내드립니다.</p>
+            <p className="home-body-copy mx-auto mt-7 max-w-2xl text-lg font-medium leading-8 text-brand-ink/65">학생이 지금 어떤 부분에서 어려움을 겪고 있는지 알려주시면, 무엇부터 확인하고 어떤 방식으로 준비하면 좋을지 안내드립니다.</p>
             <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
               <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer"><Button className="w-full sm:w-auto">상담 신청하기 <ArrowUpRight size={18} /></Button></a>
               <a href={SITE.naverBlogUrl} target="_blank" rel="noopener noreferrer"><Button variant="light" className="w-full sm:w-auto">블로그에서 더 알아보기</Button></a>
