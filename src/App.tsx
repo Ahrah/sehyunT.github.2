@@ -98,7 +98,7 @@ const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpe
 
         <div className="hidden items-center gap-6 xl:gap-8 lg:flex lg:max-[1279px]:gap-4">
           {links.map(([label, href]) => <a key={href} href={href} className="whitespace-nowrap text-sm font-semibold text-brand-ink/70 hover:text-brand-ink">{label}</a>)}
-          <a href="/ebooks/" className="whitespace-nowrap rounded-full bg-brand-accent px-3.5 py-1.5 text-sm font-black text-white hover:opacity-90">{BOOKS_LABEL}</a>
+          <a href="/ebooks/" className="whitespace-nowrap rounded-full bg-brand-accent px-2.5 py-1 text-sm font-semibold text-white hover:opacity-90">{BOOKS_LABEL}</a>
           <a href={SITE.collabInquiryUrl} target="_blank" rel="noopener" className="whitespace-nowrap text-xs font-medium text-brand-ink/45 hover:text-brand-ink/70">협업 문의</a>
           {(user || previewMember) && (
             <button onClick={onOpenMyPage} aria-label={`장바구니 ${cartCount}권`} className="relative text-brand-ink/70 hover:text-brand-accent">
