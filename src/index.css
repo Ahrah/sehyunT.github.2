@@ -38,6 +38,9 @@ button { cursor: pointer; }
 h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
 p { text-wrap: pretty; }
 
+/* Reduce tracking within words; restore the original width of each word space. */
+.home-body-copy { letter-spacing: -0.05em; word-spacing: 0.05em; }
+
 .section-label {
   font-size: 0.68rem;
   font-weight: 900;
