@@ -9,6 +9,7 @@ import { SITE } from '../config/site';
 import { encryptPayload, decryptPayload } from '../lib/protect';
 import { saveResourcePassword, getResourcePassword, deleteResourcePassword } from '../lib/adminPasswordStore';
 import { AuthModal } from './AuthModal';
+import { ClassReviews } from './ClassReviews';
 
 interface ResourceItem {
   id: string;
@@ -57,7 +58,7 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdm
   const [items, setItems] = useState<ResourceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTab, setSelectedTab] = useState<'대입' | '고입' | '학습자료'>('대입');
+  const [selectedTab, setSelectedTab] = useState<'대입' | '고입' | '학습자료' | '후기'>('대입');
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [isAdminState, setIsAdminState] = useState<boolean>(
     propIsAdmin !== undefined ? propIsAdmin : (auth.currentUser?.email === SITE.adminEmail)
@@ -206,6 +207,7 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdm
     if (cat === 'goip') setSelectedTab('고입');
     else if (cat === 'daeip') setSelectedTab('대입');
     else if (cat === 'study') setSelectedTab('학습자료');
+    else if (cat === 'reviews') setSelectedTab('후기');
 
     const scrollToResources = () => {
       if (window.location.hash === '#resources') {
@@ -940,7 +942,7 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdm
         </div>
 
         {/* Category Tabs */}
-        <div className="mb-8 flex gap-2 sm:gap-4">
+        <div className="mb-8 flex flex-wrap gap-2 sm:gap-4">
           <button
             onClick={() => setSelectedTab('대입')}
             className={`flex-1 sm:flex-initial px-6 sm:px-12 py-4 text-base sm:text-lg font-black uppercase tracking-tight transition-all ${
@@ -970,6 +972,17 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdm
             }`}
           >
             학습자료
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedTab('후기')}
+            aria-pressed={selectedTab === '후기'}
+            aria-controls={selectedTab === '후기' ? 'class-reviews-panel' : undefined}
+            className={`basis-full whitespace-nowrap bg-brand-accent px-6 py-4 text-base font-black tracking-tight text-white transition-colors hover:bg-[#a51b29] sm:basis-auto sm:px-12 sm:text-lg ${
+              selectedTab === '후기' ? 'ring-2 ring-brand-accent ring-offset-2' : ''
+            }`}
+          >
+            수업 후기 및 사진
           </button>
         </div>
 
@@ -1008,7 +1021,9 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdm
           </div>
         </div>
 
-        {loading ? (
+        {selectedTab === '후기' ? (
+          <ClassReviews searchQuery={searchQuery} />
+        ) : loading ? (
           <div className="space-y-4">
             {Array(3).fill(0).map((_, i) => (
               <div key={i} className="h-24 bg-brand-bg/60 border border-brand-light-gray animate-pulse" />
