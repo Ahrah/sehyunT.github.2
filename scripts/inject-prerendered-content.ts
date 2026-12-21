@@ -60,10 +60,9 @@ const homePageContent = `
     <!-- Programs Section -->
     <section id="programs" class="py-48 px-6 lg:px-12 max-w-7xl mx-auto">
       <div class="mb-16">
-        <p class="text-[10px] uppercase tracking-[0.6em] text-brand-accent font-black">Programs</p>
-        <h2 class="text-6xl md:text-7xl font-extrabold tracking-[-0.05em] leading-none">학년별로 이어지는 프로그램</h2>
+        <h2 class="text-6xl md:text-7xl font-extrabold tracking-[-0.05em] leading-none">프로그램</h2>
         <p class="text-brand-gray max-w-xl font-normal text-base md:text-lg leading-[1.6] mt-8">
-          중1 공부 습관부터 고3 면접까지, 시기에 맞춰 진로·학습·기록·면접을 연결합니다.
+          중1~고3 로드맵
         </p>
       </div>
       <h3>학년별 프로그램 로드맵</h3>
@@ -85,8 +84,7 @@ const homePageContent = `
       <p>${ADMISSION_SOURCE_NOTE}</p>
       ${programGroups.map((group) => `
       <div>
-        <h3>${group.eyebrow} · ${group.title}</h3>
-        <p>${group.intro}</p>
+        <h3>${group.number} · ${group.eyebrow}</h3>
         ${group.cards.map((card) => `<h4>${card.name}</h4><p>${card.period} · ${card.blurb}</p>${card.details.map((detail) => {
           const guideHtml = detail.guideItems?.length
             ? `<h5>${detail.title}</h5><dl>${detail.guideItems.map((item) => `<dt>${item.label}</dt><dd>${item.text}</dd>`).join('')}</dl>`

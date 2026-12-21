@@ -218,15 +218,14 @@ export function ProgramsSection() {
   return (
     <section id="programs" className="scroll-mt-20 bg-white py-28 sm:py-36">
       <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
-        <motion.div {...reveal} className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
-          <div className="[container-type:inline-size]">
-            <p className="section-label text-brand-accent">Programs</p>
-            <h2 className="mt-6 break-keep text-4xl font-black tracking-[-0.06em] sm:text-6xl lg:whitespace-nowrap lg:text-[clamp(1.5rem,7.3cqw,3.25rem)]">
-              학년별로 이어지는 프로그램
+        <motion.div {...reveal} className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
+          <div>
+            <h2 className="mt-6 text-4xl font-black tracking-[-0.06em] sm:text-6xl">
+              프로그램
             </h2>
           </div>
           <p className="max-w-2xl text-lg leading-8 text-brand-ink/60 lg:ml-auto">
-            중1 공부 습관부터 고3 면접까지, 시기에 맞춰 진로·학습·기록·면접을 연결합니다.
+            중1~고3 로드맵
           </p>
         </motion.div>
 
@@ -343,15 +342,9 @@ export function ProgramsSection() {
           {programGroups.map((group) => (
             <section key={group.id} id={`group-${group.id}`} className="scroll-mt-28" aria-labelledby={`${group.id}-title`}>
               <motion.div {...reveal} className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p className="section-label text-brand-accent">
-                    {group.number} · {group.eyebrow}
-                  </p>
-                  <h3 id={`${group.id}-title`} className="mt-3 text-3xl font-black tracking-[-0.045em] sm:text-4xl">
-                    {group.title}
-                  </h3>
-                  <p className="mt-3 max-w-2xl text-sm leading-7 text-brand-ink/58 sm:text-base">{group.intro}</p>
-                </div>
+                <h3 id={`${group.id}-title`} className="section-label text-brand-accent">
+                  {group.number} · {group.eyebrow}
+                </h3>
               </motion.div>
 
               <div className="mt-8 grid gap-4">
