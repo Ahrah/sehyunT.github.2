@@ -86,7 +86,7 @@ export function HomeFocusSection() {
             </div>
           </div>
           <div className="relative h-[470px] overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.025] sm:h-[560px]" data-focus-stage>
-            <div className="absolute h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-coral/50 bg-brand-coral/10 shadow-[0_0_80px_rgba(239,68,68,0.18)]" style={{ left: `${focusCenter.x}%`, top: `${focusCenter.y}%` }} data-focus-core>
+            <div className="absolute h-44 w-44 rounded-full border border-brand-coral/50 bg-brand-coral/10 shadow-[0_0_80px_rgba(239,68,68,0.18)]" style={{ left: `${focusCenter.x}%`, top: `${focusCenter.y}%`, transform: 'translate(-50%, -50%)' }} data-focus-core>
               <div className="flex h-full items-center justify-center px-6 text-center text-lg font-black leading-7">나만의<br />탐구 질문</div>
             </div>
             {focusWords.map((word, index) => (
