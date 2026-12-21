@@ -766,3 +766,11 @@ details[open] > summary svg {
 @media (min-width: 48rem) {
   #resources [class~="md:text-4xl"] { font-size: calc(2.25rem - 2pt); }
 }
+
+/* Let Resources use a little more horizontal space than the other home sections. */
+@media (min-width: 64rem) {
+  #resources > .resources-content {
+    width: min(100%, calc(100vw - 7rem));
+    max-width: 76rem;
+  }
+}
