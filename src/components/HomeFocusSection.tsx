@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-const focusCenter = { x: 56, y: 55 };
+const focusCenter = { x: 59, y: 58 };
 
 const focusWords = [
   { text: '경제', x: 10, y: 20 },
