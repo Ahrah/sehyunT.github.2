@@ -81,7 +81,8 @@ const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpe
 
   const links = [
     ['프로그램', '#programs'],
-    ['진로 컨설팅', '/jinro-counseling/'],
+    ['진로 컨설팅 신청', '/jinro-counseling/'],
+    ['모의면접 신청', '/mock-interview/'],
     ['자료실', '#resources'],
   ];
 
@@ -117,11 +118,9 @@ const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpe
             </div>
           ) : !previewMember && <button onClick={onOpenAuth} className="whitespace-nowrap text-sm font-bold text-brand-ink/65 hover:text-brand-ink">로그인</button>}
           <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer"><Button className="min-h-12 whitespace-nowrap px-6 lg:max-[1279px]:px-5">상담 신청 <ArrowUpRight size={16} /></Button></a>
-          <a href="/mock-interview/" className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-full bg-brand-ink px-6 text-sm font-bold text-white transition-colors hover:bg-brand-accent lg:max-[1279px]:px-5">모의면접 신청</a>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 lg:hidden max-[359px]:gap-1.5">
-          <a href="/mock-interview/" className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full bg-brand-ink px-3.5 text-[13px] font-bold text-white transition-colors hover:bg-brand-accent sm:px-4 sm:text-sm max-[359px]:px-2 max-[359px]:text-[12px]">모의면접 신청</a>
           {(user || previewMember) && (
             <button onClick={onOpenMyPage} aria-label={`장바구니 ${cartCount}권`} className="relative grid h-11 w-11 place-items-center rounded-full border border-brand-ink/15">
               <ShoppingBag size={19} />
