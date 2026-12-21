@@ -80,6 +80,57 @@ function InterviewRoomPhotos() {
   );
 }
 
+const EVALUATION_EXAMPLES = ['평가 결과 요약', '면접관 코멘트', '스피치 코칭', '면접관별 평가 기록 1', '면접관별 평가 기록 2', '면접관별 평가 기록 3'];
+
+function renderEvaluationExample(label: string, index: number, offset = 0) {
+  const page = index + offset + 1;
+  const src = `/mock-interview-evaluation/example-${page}.webp`;
+  return (
+    <figure className="mi-example-figure" key={page}>
+      <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`${label} 크게 보기 (새 창)`}>
+        <img src={src} alt={label} width={850} height={page <= 3 ? 1203 : 1202} loading="lazy" decoding="async" />
+      </a>
+      <figcaption>{label}</figcaption>
+    </figure>
+  );
+}
+
+function EvaluationExamples() {
+  const exampleRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const revealFromLink = () => {
+      if (window.location.hash !== '#evaluation-example' || !exampleRef.current) return;
+      const element = exampleRef.current;
+      element.open = true;
+      element.scrollIntoView({ block: 'start' });
+    };
+    const frame = window.requestAnimationFrame(revealFromLink);
+    window.addEventListener('hashchange', revealFromLink);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('hashchange', revealFromLink);
+    };
+  }, []);
+
+  return (
+    <details ref={exampleRef} className="mi-example" id="evaluation-example">
+      <summary>모의면접 평가지 예시 보기</summary>
+      <div className="mi-example-content">
+        <div className="mi-example-grid">
+          {EVALUATION_EXAMPLES.slice(0, 3).map((label, index) => renderEvaluationExample(label, index))}
+        </div>
+        <details className="mi-example-records">
+          <summary>면접관별 평가 기록 보기</summary>
+          <div className="mi-example-grid">
+            {EVALUATION_EXAMPLES.slice(3).map((label, index) => renderEvaluationExample(label, index, 3))}
+          </div>
+        </details>
+      </div>
+    </details>
+  );
+}
+
 const FEE_LABEL = `${MI_CONFIG.fee.toLocaleString('ko-KR')}원`;
 const EXTRA_TITLE = '목록에 없는 날짜 신청';
 const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
@@ -376,13 +427,15 @@ function MockInterviewApply() {
         <DoneScreen done={done} onNew={startNew} />
       ) : (
       <main className="mi-wrap">
-        <InterviewRoomPhotos />
         <section className="mi-hero">
           <p className="mi-eyebrow">특목·자사고 면접 대비</p>
           <h1>3:1 모의면접 희망일 신청</h1>
           <p className="mi-lead">별도로 희망하는 날짜와 시간을 알려 주세요. 일정을 열 수 있으면 연락드립니다.</p>
           <p className="mi-note">희망일 신청은 예약 확정이 아닙니다. 지금 입금하지 않습니다.</p>
         </section>
+
+        <InterviewRoomPhotos />
+        <EvaluationExamples />
 
         <section className="mi-section" aria-labelledby="mi-form-title">
           <h2 id="mi-form-title">{EXTRA_TITLE}</h2>

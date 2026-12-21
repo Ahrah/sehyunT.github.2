@@ -52,6 +52,7 @@ export function ClassReviews({ searchQuery }: { searchQuery: string }) {
         <article aria-labelledby="class-review-2027-heading" className="border border-brand-light-gray bg-brand-bg p-5 sm:p-8">
           <h3 id="class-review-2027-heading" className="text-xl font-extrabold tracking-tight text-brand-text sm:text-2xl">{reviewTitle}</h3>
           <p className="mt-2 text-xs leading-5 text-brand-gray">{'*평가지를 작성해준 모든 친구들에게 감사 인사를 드립니다<3'}</p>
+          <a href="/mock-interview/#evaluation-example" className="mt-3 inline-block text-sm font-semibold text-brand-accent underline underline-offset-2">모의면접 평가지 예시 보기</a>
           <div className="mt-5 grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {photos.map(({ file, width, height }, index) => (
               <a
