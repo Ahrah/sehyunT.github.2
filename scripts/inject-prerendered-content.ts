@@ -84,8 +84,7 @@ const homePageContent = `
       <p>${ADMISSION_SOURCE_NOTE}</p>
       ${programGroups.map((group) => `
       <div>
-        <h3>${group.eyebrow} · ${group.title}</h3>
-        <p>${group.intro}</p>
+        <h3>${group.number} · ${group.eyebrow}</h3>
         ${group.cards.map((card) => `<h4>${card.name}</h4><p>${card.period} · ${card.blurb}</p>${card.details.map((detail) => {
           const guideHtml = detail.guideItems?.length
             ? `<h5>${detail.title}</h5><dl>${detail.guideItems.map((item) => `<dt>${item.label}</dt><dd>${item.text}</dd>`).join('')}</dl>`
