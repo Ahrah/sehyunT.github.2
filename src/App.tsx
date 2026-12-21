@@ -390,9 +390,6 @@ export default function App() {
                 <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer"><Button className="w-full sm:w-auto">상담 신청하기 <ArrowRight size={17} /></Button></a>
                 <a href="#programs"><Button variant="line" className="w-full bg-white/35 sm:w-auto">프로그램 살펴보기 <ChevronDown size={17} /></Button></a>
               </div>
-              <div className="mt-8 flex flex-wrap gap-x-7 gap-y-3 border-t border-brand-ink/10 pt-5 text-sm font-semibold text-brand-ink/65 lg:mt-12 lg:pt-6">
-                <span>질문을 만드는 힘</span><span>심화탐구·연구 역량</span><span>기록·면접 표현력</span>
-              </div>
             </div>
 
             <div ref={portraitRef} className="relative mx-auto w-[92%] max-w-[20rem] lg:mr-0 lg:w-full lg:max-w-[min(31.25rem,26.9vw)]" style={{ willChange: 'transform' }}>
