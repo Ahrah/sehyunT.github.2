@@ -101,7 +101,7 @@ const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpe
         </a>
 
         <div className="hidden items-center gap-6 xl:gap-8 lg:flex lg:max-[1279px]:gap-4">
-          {links.map(([label, href]) => <a key={href} href={href} className="whitespace-nowrap text-sm font-semibold text-brand-ink/70 hover:text-brand-ink">{label}</a>)}
+          {links.map(([label, href]) => <a key={href} href={href} className="whitespace-nowrap text-sm font-semibold text-black hover:text-black/70">{label}</a>)}
           <div className="flex shrink-0 items-center gap-2">
             <a href="/ebooks/" className={BOOKS_PILL_CLASS}>{BOOKS_LABEL}</a>
             <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer" className={CONSULT_PILL_CLASS}>상담 신청</a>
@@ -412,8 +412,8 @@ export default function App() {
                   <p className="mt-2 text-2xl font-black">조세연</p>
                 </div>
               </div>
-              <div className="absolute -bottom-7 -left-3 max-w-[260px] rounded-3xl bg-white p-5 shadow-xl sm:-left-10 sm:p-6">
-                <p className="text-sm font-bold leading-6 [letter-spacing:-0.05em] [word-spacing:0.05em]">특목자사고/최상위권 학생부종합전형 전문</p>
+              <div className="absolute -bottom-5 left-1/2 w-max -translate-x-1/2 rounded-2xl bg-white px-4 py-2 shadow-xl sm:-left-10 sm:translate-x-0 sm:px-6 sm:py-2.5">
+                <p className="whitespace-nowrap text-[clamp(0.6875rem,3.4vw,0.875rem)] font-bold leading-5 [letter-spacing:-0.05em] [word-spacing:0.05em]">특목자사고/최상위권 학생부종합전형 전문</p>
               </div>
             </div>
           </div>
