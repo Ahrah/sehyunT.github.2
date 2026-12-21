@@ -6,6 +6,11 @@
     <title>입시는세연쌤 | 프리미엄 입시 전략 컨설팅</title>
     <meta name="robots" content="noindex" />
     <script type="text/javascript">
+      // Newly published public articles can be read before the next static build.
+      (function () {
+        var match = window.location.pathname.match(/^\/resources\/([a-zA-Z0-9_-]+)(?:\.html)?\/?$/);
+        if (match) window.location.replace('/?read=' + encodeURIComponent(match[1]) + '#resources');
+      })();
       // SPA redirect for GitHub Pages
       var l = window.location;
       if (l.search[1] === '/' ) {

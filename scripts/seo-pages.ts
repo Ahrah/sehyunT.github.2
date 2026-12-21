@@ -420,6 +420,7 @@ export interface ResourceLike {
   description?: string;
   fileType: string;
   content?: string | null;
+  images?: string[] | null;
   locked?: boolean;
   membersOnly?: boolean;
   category?: '대입' | '고입' | '학습자료';
@@ -444,7 +445,14 @@ export function resourcePageHtml(r: ResourceLike): string {
 
   let content: string;
   if (hasArticle) {
-    content = articleToHtml(r.content as string);
+    const images = (Array.isArray(r.images) ? r.images : [])
+      .filter(src => typeof src === 'string' && (/^https:\/\//i.test(src) || /^\/(?![\/\\])/.test(src)));
+    const attachments = images.length
+      ? `<section aria-label="첨부 이미지" style="margin:36px 0 0">${images.map((src, index) =>
+        `<img src="${escapeHtml(src)}" alt="${escapeHtml(r.title)} 첨부 이미지 ${index + 1}" loading="lazy" decoding="async" style="display:block;width:auto;max-width:100%;height:auto;margin:0 auto 16px">`
+      ).join('')}</section>`
+      : '';
+    content = articleToHtml(r.content as string) + attachments;
   } else if (gated) {
     content = r.membersOnly && !r.locked
       ? `<p>이 자료는 회원 전용입니다. 회원가입 후 <a href="${resourcesHref(category)}">자료실</a>에서 확인하실 수 있어요.</p>`
