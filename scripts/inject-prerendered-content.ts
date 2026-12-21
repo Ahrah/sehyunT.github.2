@@ -58,9 +58,8 @@ const homePageContent = `
     </section>
 
     <!-- Programs Section -->
-    <section id="programs" class="py-48 px-6 lg:px-12 max-w-7xl mx-auto">
+    <section id="programs" aria-label="프로그램" class="py-48 px-6 lg:px-12 max-w-7xl mx-auto">
       <div class="mb-16">
-        <h2 class="text-6xl md:text-7xl font-extrabold tracking-[-0.05em] leading-none">프로그램</h2>
         <p class="home-body-copy text-brand-gray max-w-xl font-normal text-base md:text-lg leading-[1.6] mt-8">
           중1~고3 로드맵
         </p>

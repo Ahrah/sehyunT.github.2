@@ -216,15 +216,10 @@ export function ProgramsSection() {
   }, []);
 
   return (
-    <section id="programs" className="scroll-mt-20 bg-white py-28 sm:py-36">
+    <section id="programs" aria-label="프로그램" className="scroll-mt-20 bg-white py-28 sm:py-36">
       <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
         <motion.div {...reveal} className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
-          <div>
-            <h2 className="mt-6 text-4xl font-black tracking-[-0.06em] sm:text-6xl">
-              프로그램
-            </h2>
-          </div>
-          <p className="home-body-copy max-w-2xl text-lg leading-8 text-brand-ink/60 lg:ml-auto">
+          <p className="home-body-copy max-w-2xl text-lg leading-8 text-brand-ink/60 lg:col-start-2 lg:ml-auto">
             중1~고3 로드맵
           </p>
         </motion.div>
