@@ -34,7 +34,7 @@ const homePageContent = `
             <span class="text-brand-accent whitespace-nowrap">입시 전략과 실행을 함께</span>
           </h1>
         </div>
-        <p class="text-lg md:text-xl text-brand-gray leading-relaxed max-w-xl mb-12 font-normal [letter-spacing:-0.035em] [word-spacing:0.035em]">
+        <p class="home-body-copy text-lg md:text-xl text-brand-gray leading-relaxed max-w-xl mb-12 font-normal">
           학생이 스스로 답을 찾을 수 있도록, 무엇을 더 알아보고 어떻게 준비할지 함께 고민합니다. 그 고민의 과정이 자소서와 학생부, 면접에서 드러나도록 합니다.
         </p>
         <nav aria-label="컨설팅 바로가기" class="flex flex-wrap gap-3">
@@ -61,7 +61,7 @@ const homePageContent = `
     <section id="programs" class="py-48 px-6 lg:px-12 max-w-7xl mx-auto">
       <div class="mb-16">
         <h2 class="text-6xl md:text-7xl font-extrabold tracking-[-0.05em] leading-none">프로그램</h2>
-        <p class="text-brand-gray max-w-xl font-normal text-base md:text-lg leading-[1.6] mt-8">
+        <p class="home-body-copy text-brand-gray max-w-xl font-normal text-base md:text-lg leading-[1.6] mt-8">
           중1~고3 로드맵
         </p>
       </div>
@@ -99,7 +99,7 @@ const homePageContent = `
       <div class="max-w-7xl mx-auto">
         <p class="text-xs uppercase tracking-[0.5em] text-brand-accent font-black mb-8">How We Work</p>
         <h2 class="text-5xl md:text-7xl font-black tracking-tighter mb-12">합격에 더해 목표를 이루기 위한 성장의 설계</h2>
-        <p class="mb-12">질문을 만들고, 범위를 좁히고, 자료를 비교하고, 직접 설명할 수 있을 때까지 탐구의 깊이를 만듭니다.</p>
+        <p class="home-body-copy mb-12">질문을 만들고, 범위를 좁히고, 자료를 비교하고, 직접 설명할 수 있을 때까지 탐구의 깊이를 만듭니다.</p>
         <ol class="space-y-8">
           <li><strong>01 관심사를 살핍니다</strong> — 다양한 진로 분야를 제시하고, 학생의 관심을 바탕으로 진로 방향을 정합니다.</li>
           <li><strong>02 질문을 좁힙니다</strong> — 진로에 맞는 목표 학교와 전형을 정하고, 탐구 주제를 선정합니다.</li>
