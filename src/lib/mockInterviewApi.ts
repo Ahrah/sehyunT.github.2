@@ -41,6 +41,7 @@ export type StatusResponse = {
   open: boolean;
   now: number;
   slots: PublicSlot[];
+  directExtraRequest?: boolean;
   /** 관리자 화면에서 연 추가 타임('yyyy-mm-dd HH:mm') */
   extraSlots?: string[];
   error?: string;
@@ -456,7 +457,7 @@ export async function adminRequest(key: string, req: AdminOp, now: number): Prom
 /* ---------- 실제 모드: Apps Script 웹 앱 ---------- */
 
 export async function fetchStatus(now: number): Promise<StatusResponse> {
-  if (isTestMode()) return mockStatus(now);
+  if (isTestMode()) return { ...mockStatus(now), directExtraRequest: true };
   const res = await fetch(`${MOCK_INTERVIEW_API_URL}?action=status`, { method: 'GET' });
   return (await res.json()) as StatusResponse;
 }
