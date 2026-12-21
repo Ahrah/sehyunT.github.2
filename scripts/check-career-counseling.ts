@@ -135,7 +135,10 @@ assert.equal(saenggibuHtml.includes('<h3>고1 — 계열을 정하고 기록의 
 assert.equal(saenggibuHtml.includes('<h3>고2 — 분야를 좁히고 탐구를 깊게 만듭니다</h3>'), true);
 assert.equal(saenggibuHtml.includes('<h3>고3 1학기 — 남은 기록을 채웁니다</h3>'), true);
 assert.equal(saenggibuHtml.includes('세특에 학생 자신의 탐구 과정이 드러나도록 수행평가를 준비합니다.'), true);
-assert.equal(saenggibuHtml.includes('모든 학년에서 생기부는 매 학기 확인합니다. 무엇이 남았고 무엇이 비었는지 보고, 다음 학기에 채울 것을 정합니다.'), true);
+assert.equal(saenggibuHtml.includes('모든 학년에서 생기부는 매 학기 확인합니다.'), true);
+assert.equal(saenggibuHtml.includes('무엇이 남았고 무엇이 비었는지'), false);
+assert.equal(saenggibuHtml.includes('세연쌤과 학생의 1:1 개인톡 또는 학부모님을 포함한 단톡방'), true);
+assert.equal(saenggibuHtml.includes('학부모님을 포함한 단톡방에서 함께 소통합니다.'), true);
 assert.equal(saenggibuHtml.includes('한 학기 200만원 이내'), false);
 
 const membersOnlyHtml = resourcePageHtml({
