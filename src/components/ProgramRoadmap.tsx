@@ -64,24 +64,34 @@ export function ProgramRoadmap({ onSelect }: { onSelect: (targetId: string) => v
         <h3 className="program-map-title">학년별 프로그램 로드맵</h3>
       </header>
 
-      <div className="program-map-grid" aria-label="학년별 프로그램 로드맵 표">
-        <div className="program-map-bg program-map-bg--p1" />
+      <table className="program-map-foundation">
+        <caption>
+          <span>01 · 학습·진로</span>
+          <strong>기초 다지기 · 중1~중3</strong>
+        </caption>
+        <tbody>
+          <tr>
+            <th scope="row">중1~중2</th>
+            <td><Block tone="study" name="자기주도학습/진로 컨설팅" desc="학생에게 맞는 공부 방식을 찾고 관심 분야를 살핍니다." targetId="program-self-study" onSelect={onSelect} /></td>
+          </tr>
+          <tr>
+            <th scope="row">중3 겨울</th>
+            <td><Block tone="study" name="고등학교 입학 전 컨설팅" desc="입학 전에 먼저 챙길 과목과 공부 습관을 정합니다." targetId="program-pre-hs" onSelect={onSelect} /></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div className="program-map-grid" aria-label="고입·생기부·대입 로드맵 표">
         <div className="program-map-bg program-map-bg--p2" />
         <div className="program-map-bg program-map-bg--p3" />
-        <div className="program-map-hl program-map-hl--r2" />
         <div className="program-map-hl program-map-hl--r3" />
         <div className="program-map-hl program-map-hl--r6" />
         <div className="program-map-hl program-map-hl--r7" />
         <div className="program-map-hl program-map-hl--r8" />
-        <div className="program-map-hl program-map-hl--thin-r5" />
         <div className="program-map-hl program-map-hl--thin-r9" />
-        <div className="program-map-vl program-map-vl--a1" />
         <div className="program-map-vl program-map-vl--l2" />
         <div className="program-map-vl program-map-vl--a3" />
 
-        <div className="program-map-lh program-map-lh--1">
-          <b>학습·진로</b>
-        </div>
         <div className="program-map-lh program-map-lh--2">
           <b>고입</b>
           <span>특목·자사고</span>
@@ -90,15 +100,6 @@ export function ProgramRoadmap({ onSelect }: { onSelect: (targetId: string) => v
           <b>생기부·대입</b>
         </div>
 
-        <div className="program-map-phase program-map-phase--q1">
-          <i>01</i>
-          <b>
-            기초
-            <br />
-            다지기
-          </b>
-          <small>중1~중2</small>
-        </div>
         <div className="program-map-phase program-map-phase--q2">
           <i>02</i>
           <b>
@@ -118,8 +119,6 @@ export function ProgramRoadmap({ onSelect }: { onSelect: (targetId: string) => v
           <small>고1~고3</small>
         </div>
 
-        <div className="program-map-gr program-map-gr--m1">중1</div>
-        <div className="program-map-gr program-map-gr--m2">중2</div>
         <div className="program-map-gr program-map-gr--m3">중3</div>
         <div className="program-map-gr program-map-gr--h1">고1</div>
         <div className="program-map-gr program-map-gr--h2">고2</div>
@@ -127,21 +126,9 @@ export function ProgramRoadmap({ onSelect }: { onSelect: (targetId: string) => v
 
         <div className="program-map-tk program-map-tk--summer">여름방학</div>
         <div className="program-map-tk program-map-tk--winter-term">11~12월</div>
-        <div className="program-map-tk program-map-tk--winter">겨울</div>
         <div className="program-map-tk program-map-tk--s1">1학기</div>
         <div className="program-map-tk program-map-tk--s2">2학기</div>
 
-        <div className="program-map-cell program-map-cell--study">
-          <Block
-            tone="study"
-            long
-            period="중1~중2"
-            name="자기주도학습/진로 컨설팅"
-            desc="학생에게 맞는 공부 방식을 찾고 관심 분야를 살핍니다."
-            targetId="program-self-study"
-            onSelect={onSelect}
-          />
-        </div>
         <div className="program-map-cell program-map-cell--subject">
           <Block
             tone="college"
@@ -202,16 +189,6 @@ export function ProgramRoadmap({ onSelect }: { onSelect: (targetId: string) => v
           </div>
         </div>
 
-        <div className="program-map-cell program-map-cell--prehs">
-          <Block
-            tone="study"
-            period="중3 겨울"
-            name="고등학교 입학 전 컨설팅"
-            desc="입학 전에 먼저 챙길 과목과 공부 습관을 정합니다."
-            targetId="program-pre-hs"
-            onSelect={onSelect}
-          />
-        </div>
         <div className="program-map-cell program-map-cell--record">
           <button type="button" className="program-map-block program-map-block--college program-map-block--long program-map-block--rec" onClick={() => onSelect('program-record')}>
             <span className="program-map-per">고1 1학기~고3 1학기</span>
@@ -247,19 +224,6 @@ export function ProgramRoadmap({ onSelect }: { onSelect: (targetId: string) => v
 
       <div className="program-map-stack">
         <section className="program-map-stack-phase">
-          <div className="program-map-phase program-map-phase--q1">
-            <i>01</i>
-            <b>기초 다지기</b>
-            <small>중1~중2</small>
-          </div>
-          <div className="program-map-stack-row">
-            <p className="program-map-stack-grade">중1 · 중2</p>
-            <LaneTag>학습·진로</LaneTag>
-            <Block tone="study" period="중1~중2" name="자기주도학습/진로 컨설팅" desc="학생에게 맞는 공부 방식을 찾고 관심 분야를 살핍니다." targetId="program-self-study" onSelect={onSelect} />
-          </div>
-        </section>
-
-        <section className="program-map-stack-phase">
           <div className="program-map-phase program-map-phase--q2">
             <i>02</i>
             <b>고입 승부</b>
@@ -283,11 +247,6 @@ export function ProgramRoadmap({ onSelect }: { onSelect: (targetId: string) => v
             <Block tone="enter" period="원서접수 후~면접 전" name="특목·자사고 면접 대비" desc="학교별 질문에 맞춰 생각을 짧게 말하는 연습을 합니다." targetId="program-interview" onSelect={onSelect} />
             <Block tone="enter" small name="공통문항 특강" desc="처음 보는 질문에도 생각의 순서를 지킵니다." targetId="program-interview" onSelect={onSelect} />
             <Block tone="mock" small badge name="3:1 모의면접" desc="면접관 3명 앞에서 실제 면접처럼 답합니다." targetId="program-mock" onSelect={onSelect} />
-          </div>
-          <div className="program-map-stack-row">
-            <p className="program-map-stack-grade">중3 · 겨울</p>
-            <LaneTag>학습·진로</LaneTag>
-            <Block tone="study" period="중3 겨울" name="고등학교 입학 전 컨설팅" desc="입학 전에 먼저 챙길 과목과 공부 습관을 정합니다." targetId="program-pre-hs" onSelect={onSelect} />
           </div>
         </section>
 

@@ -66,8 +66,14 @@ const homePageContent = `
       </div>
       <h3>학년별 프로그램 로드맵</h3>
       <p>PROGRAM ROADMAP</p>
+      <h4>01 · 학습·진로</h4>
+      <p>기초 다지기 · 중1~중3</p>
+      <ul>
+        ${programRoadmap.filter((item) => item.targetId === 'program-self-study' || item.targetId === 'program-pre-hs').map((item) => `<li>${item.period} — ${item.title}${item.steps ? ` → ${item.steps.join(' → ')}` : ''}</li>`).join('\n        ')}
+      </ul>
+      <h4>고입·생기부·대입</h4>
       <ol>
-        ${programRoadmap.map((item) => `<li>${item.period} — ${item.title}${item.steps ? ` → ${item.steps.join(' → ')}` : ''}</li>`).join('\n        ')}
+        ${programRoadmap.filter((item) => item.targetId !== 'program-self-study' && item.targetId !== 'program-pre-hs').map((item) => `<li>${item.period} — ${item.title}${item.steps ? ` → ${item.steps.join(' → ')}` : ''}</li>`).join('\n        ')}
       </ol>
       <p>중3 12월 고입 일정 · 경기도교육청 기준 · 원서 12.4~12.10 · 자소서 12.15~12.16 · 면접 12.17~12.24</p>
       <p>고입 일정은 2027학년도 경기도교육청 기준이며, 학교별 면접일은 요강에서 확인해 주세요.</p>
