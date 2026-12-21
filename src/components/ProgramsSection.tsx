@@ -9,6 +9,7 @@ import {
   schoolGroups,
   type SchoolDates,
 } from '../data/admissionDates';
+import { DaeipArchive } from './DaeipArchive';
 import { ProgramRoadmap } from './ProgramRoadmap';
 import {
   programGroups,
@@ -210,6 +211,10 @@ export function ProgramsSection() {
   useEffect(() => {
     const hash = window.location.hash.replace('#', '');
     if (!hash) return;
+    if (hash === 'daeip-dates' || hash === 'daeip-universities') {
+      const frame = window.requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView());
+      return () => window.cancelAnimationFrame(frame);
+    }
     const fromRoadmap = programRoadmap.find((item) => item.id === hash)?.targetId;
     const target = hash.startsWith('program-') ? hash : fromRoadmap;
     if (target) openAndScroll(target);
@@ -332,6 +337,8 @@ export function ProgramsSection() {
                   </div>
           </details>
         </motion.div>
+
+        <DaeipArchive />
 
         <div className="mt-20 space-y-16">
           {programGroups.map((group) => (
