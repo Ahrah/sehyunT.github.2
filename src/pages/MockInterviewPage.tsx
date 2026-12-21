@@ -42,6 +42,37 @@ function displayPhone(phone: string): string {
   return /^01\d{8,9}$/.test(d) ? d.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3') : phone;
 }
 
+
+const ROOM_PHOTO_ROWS = [
+  { title: '대기실', photos: [{ file: 'room-2.webp', width: 520, height: 390 }, { file: 'room-3.webp', width: 520, height: 243 }] },
+  { title: '공통문항실', photos: [{ file: 'room-1.webp', width: 880, height: 660 }, { file: 'room-7.webp', width: 290, height: 620 }] },
+  { title: '면접실', photos: [{ file: 'room-4.webp', width: 520, height: 275 }, { file: 'room-5.webp', width: 465, height: 620 }, { file: 'room-6.webp', width: 520, height: 290 }] },
+];
+
+function InterviewRoomPhotos() {
+  return (
+    <div className="mi-room-photos" role="group" aria-label="모의면접 공간 사진">
+      {ROOM_PHOTO_ROWS.map(({ title, photos }) => (
+        <div key={title} className="mi-room-row">
+          <p className="mi-room-label">{title}</p>
+          <div className="mi-room-thumbs">
+            {photos.map(({ file, width, height }, index) => (
+              <img
+                key={file}
+                src={`/mock-interview-rooms/${file}`}
+                alt={`${title} 사진 ${index + 1}`}
+                width={width}
+                height={height}
+                decoding="async"
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const FEE_LABEL = `${MI_CONFIG.fee.toLocaleString('ko-KR')}원`;
 const EXTRA_TITLE = '목록에 없는 날짜 신청';
 const won = (n: number) => `${n.toLocaleString('ko-KR')}원`;
@@ -338,6 +369,7 @@ function MockInterviewApply() {
         <DoneScreen done={done} onNew={startNew} />
       ) : (
       <main className="mi-wrap">
+        <InterviewRoomPhotos />
         <section className="mi-hero">
           <p className="mi-eyebrow">특목·자사고 면접 대비</p>
           <h1>3:1 모의면접 희망일 신청</h1>

@@ -169,3 +169,16 @@
   font-size: 14px;
 }
 .mi-admin-lastseat .mi-badge-lastseat { margin: 0 4px 0 0; }
+
+/* The room preview keeps all photos in their original framing. */
+.mi-room-photos { display: grid; gap: 10px; padding-top: 20px; }
+.mi-room-label { margin: 0 0 3px; font-weight: 800; font-size: 14px; }
+.mi-room-thumbs {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+  max-width: 620px;
+}
+.mi-room-thumbs img {
+  display: block; width: 100%; height: auto; aspect-ratio: 268 / 177;
+  object-fit: contain; border-radius: 6px; background: #fff;
+}
+.mi-room-photos + .mi-hero { padding-top: 24px; }
