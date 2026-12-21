@@ -40,8 +40,7 @@ export type RoadmapItem = {
 };
 
 export const programRoadmap: RoadmapItem[] = [
-  { id: 'rm-study', period: '중1~중3', title: '자기주도학습 컨설팅', targetId: 'program-self-study' },
-  { id: 'rm-career', period: '중1~고1', title: '진로 컨설팅', targetId: 'program-career' },
+  { id: 'rm-study', period: '중1~중2', title: '자기주도학습/진로 컨설팅', targetId: 'program-self-study' },
   { id: 'rm-essay', period: '중3 여름방학', title: '자기소개서 집중 컨설팅', targetId: 'program-essay' },
   {
     id: 'rm-interview',
@@ -68,13 +67,13 @@ export const programGroups: ProgramGroup[] = [
     number: '01',
     eyebrow: '중학생',
     title: '중학생 때는 공부 습관과 진로를 함께 봅니다',
-    intro: '중1부터 학생이 공부하는 방식을 살피고, 중3에는 관심 분야를 탐구 질문으로 좁혀 갑니다.',
+    intro: '중1·중2에는 공부 습관과 관심 분야를 살피고, 중3 겨울에는 고등학교 입학을 준비합니다.',
     cards: [
       {
         id: 'program-self-study',
-        name: '자기주도학습 컨설팅',
-        period: '중1~중3',
-        blurb: '학생이 언제 미루고 언제 집중하는지 보고 공부 루틴을 짭니다.',
+        name: '자기주도학습/진로 컨설팅',
+        period: '중1~중2',
+        blurb: '학생에게 맞는 공부 방식을 찾고 관심 분야를 함께 살핍니다.',
         details: [
           {
             title: '자기주도학습 기본 과정 (3개월)',
@@ -122,28 +121,26 @@ export const programGroups: ProgramGroup[] = [
         ],
       },
       {
-        id: 'program-career',
-        name: '진로 컨설팅',
-        period: '중1~고1',
-        blurb: '좋아하는 분야를 오래 탐구할 질문으로 다듬습니다.',
+        id: 'program-pre-hs',
+        name: '고등학교 입학 전 컨설팅',
+        period: '중3 겨울',
+        blurb: '입학 전에 먼저 챙길 과목과 공부 습관을 정합니다.',
         details: [
           {
-            title: '진로 컨설팅',
-            summary: '막연한 관심사를 구체적인 탐구 질문으로 바꿉니다.',
+            title: '고등학교 입학 전 컨설팅',
+            summary: '중3 겨울에 고등학교 3년의 첫 계획을 세웁니다.',
             content:
-              '적성검사 결과만으로 진로를 정하지 않습니다. 학생이 오래 붙잡는 질문, 읽고 싶어 하는 주제, 자료를 다루는 방식과 학습 태도를 함께 살펴 관심 분야를 좁혀 갑니다. 이후 학교 선택, 과목 선택, 탐구 주제까지 실제 행동으로 옮길 수 있는 방향을 정합니다.',
+              '진학할 학교의 교육과정과 활동 환경을 먼저 확인합니다. 입학하고 나서 활동을 무리하게 늘리지 않도록, 어떤 과목에서 질문을 키울지와 어떤 공부 습관을 먼저 들일지 순서를 정합니다.',
             features: [
-              '관심사와 공부 성향 파악',
-              '탐구 질문을 넓히고 깊게 하는 방향 제안',
-              '독서·자료조사·탐구 계획 세우기',
-              '고등학교 선택 기준 정리',
-              '온라인 1회 1시간 · 10만 원',
+              '진학할 고등학교에 맞춘 생활 계획',
+              '학생부와 세특이 쓰이는 방식 이해',
+              '진로에 맞춘 활동 순서 짜기',
+              '과목 선택과 공부 방향 조언',
             ],
-            landing: { href: '/jinro-counseling/', label: '진로 컨설팅' },
             target: [
-              '좋아하는 분야는 있는데 무엇부터 할지 모르는 학생',
-              '진로가 자주 바뀌는 학생',
-              '학업과 진로의 연결고리가 필요한 학생',
+              '상위권 고등학교에 진학할 학생',
+              '입학 전에 학생부 계획을 세우고 싶은 학생',
+              '고등학교 첫 시험이 벌써 걱정되는 학생',
             ],
           },
         ],
@@ -155,7 +152,7 @@ export const programGroups: ProgramGroup[] = [
     number: '02',
     eyebrow: '고입 준비',
     title: '특목·자사고 서류부터 면접까지',
-    intro: '중3 여름방학 자소서부터 원서 접수 뒤 면접, 고등학교 입학 직전 준비까지 이어서 맡습니다.',
+    intro: '중3 여름방학 자소서부터 원서 접수 뒤 면접까지 이어서 맡습니다.',
     cards: [
       {
         id: 'program-essay',
@@ -235,31 +232,6 @@ export const programGroups: ProgramGroup[] = [
             ],
             target: ['특목·자사고 면접을 앞둔 중3', '대입 면접을 앞두고 실전 연습이 한 번도 없는 고3 2학기 학생'],
             landing: { href: '/mock-interview/', label: '12월 모의면접 신청' },
-          },
-        ],
-      },
-      {
-        id: 'program-pre-hs',
-        name: '고등학교 입학 전 컨설팅',
-        period: '중3 겨울',
-        blurb: '입학 전에 먼저 챙길 과목과 공부 습관을 정합니다.',
-        details: [
-          {
-            title: '고등학교 입학 전 컨설팅',
-            summary: '중3 겨울에 고등학교 3년의 첫 계획을 세웁니다.',
-            content:
-              '진학할 학교의 교육과정과 활동 환경을 먼저 확인합니다. 입학하고 나서 활동을 무리하게 늘리지 않도록, 어떤 과목에서 질문을 키울지와 어떤 공부 습관을 먼저 들일지 순서를 정합니다.',
-            features: [
-              '진학할 고등학교에 맞춘 생활 계획',
-              '학생부와 세특이 쓰이는 방식 이해',
-              '진로에 맞춘 활동 순서 짜기',
-              '과목 선택과 공부 방향 조언',
-            ],
-            target: [
-              '상위권 고등학교에 진학할 학생',
-              '입학 전에 학생부 계획을 세우고 싶은 학생',
-              '고등학교 첫 시험이 벌써 걱정되는 학생',
-            ],
           },
         ],
       },

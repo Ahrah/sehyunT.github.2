@@ -277,25 +277,23 @@ assert.equal(programsPublic.includes('김포외고'), true);
 assert.equal(programsPublic.includes('미확정(학교 요강 확인 전)'), false);
 assert.equal(programsPublic.includes('12.4~12.10 17:00(인터넷)'), true);
 assert.equal(programsPublic.includes('3:1 모의면접'), true);
-assert.equal(programsPublic.includes('온라인 1회 1시간 · 10만 원'), true);
-assert.equal(programsPublic.includes("period: '중1~고1'"), true);
-assert.equal(programsPublic.includes('period="중1~고1"'), true);
-assert.equal(programsPublic.includes('중3~고1'), false);
+assert.equal(programsPublic.includes('program-career'), false);
+assert.equal(programsPublic.includes('중1~고1'), false);
+assert.equal(programsPublic.includes('중1~고3 로드맵'), true);
+assert.equal(programsPublic.includes('학년별로 이어지는 프로그램'), false);
+assert.match(programsPublic, /name: '자기주도학습\/진로 컨설팅',\s*period: '중1~중2'/);
 
 const roadmapCss = fs.readFileSync(path.join(root, 'src/index.css'), 'utf-8');
-assert.match(
-  roadmapCss,
-  /\.program-map-cell--career \{\s*grid-column: b1;\s*grid-row: r1 \/ r7;\s*\}/,
-);
-assert.equal(roadmapCss.includes('.program-map-cell--career { grid-column: b1; grid-row: r3 / r7; }'), false);
+assert.match(roadmapCss, /\.program-map-cell--study \{\s*grid-column: a1 \/ l2;\s*grid-row: r1 \/ r3;\s*\}/);
+assert.match(roadmapCss, /\.program-map-cell--subject \{\s*grid-column: b3;\s*grid-row: r6 \/ r8;\s*\}/);
+assert.match(roadmapCss, /\.program-map-cell--prehs \{\s*grid-column: a1 \/ l2;\s*grid-row: r5;\s*\}/);
+assert.equal(roadmapCss.includes('.program-map-cell--career'), false);
 
 const roadmapSrc = fs.readFileSync(path.join(root, 'src/components/ProgramRoadmap.tsx'), 'utf-8');
 const stackSrc = roadmapSrc.slice(roadmapSrc.indexOf('className="program-map-stack"'));
-const middle12Start = stackSrc.indexOf('중1 · 중2');
-const middle12NextPhase = stackSrc.indexOf('program-map-stack-phase', middle12Start);
-const middle12Row = stackSrc.slice(middle12Start, middle12NextPhase === -1 ? undefined : middle12NextPhase);
-assert.equal(middle12Row.includes('진로 컨설팅'), true);
-assert.equal(middle12Row.includes('period="중1~고1"'), true);
+assert.equal((stackSrc.match(/targetId="program-self-study"/g) ?? []).length, 1);
+assert.match(stackSrc, /중3 · 겨울<\/p>\s*<LaneTag>학습·진로<\/LaneTag>\s*<Block[^>]*targetId="program-pre-hs"/);
+assert.match(stackSrc, /고1 · 고2<\/p>\s*<LaneTag>생기부·대입<\/LaneTag>\s*<Block[^>]*targetId="program-subject"/);
 assert.equal(programsPublic.includes('40분'), false);
 assert.equal(programsPublic.includes('비수도권'), false);
 
