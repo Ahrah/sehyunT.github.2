@@ -49,9 +49,9 @@ const ROOM_PHOTO_ROWS = [
   { title: '면접실', photos: [{ file: 'room-4.webp', width: 520, height: 275 }, { file: 'room-6.webp', width: 520, height: 290 }, { file: 'room-8.webp', width: 640, height: 358 }] },
 ];
 
-function RoomPhotoGroup({ title, photos }: (typeof ROOM_PHOTO_ROWS)[number]) {
+function renderRoomPhotoGroup({ title, photos }: (typeof ROOM_PHOTO_ROWS)[number]) {
   return (
-    <div className="mi-room-row">
+    <div key={title} className="mi-room-row">
       <p className="mi-room-label">{title}</p>
       <div className="mi-room-thumbs">
         {photos.map(({ file, width, height }, index) => (
@@ -73,9 +73,9 @@ function InterviewRoomPhotos() {
   return (
     <div className="mi-room-photos" role="group" aria-label="모의면접 공간 사진">
       <div className="mi-room-top">
-        {ROOM_PHOTO_ROWS.slice(0, 2).map((room) => <RoomPhotoGroup key={room.title} {...room} />)}
+        {ROOM_PHOTO_ROWS.slice(0, 2).map(renderRoomPhotoGroup)}
       </div>
-      {ROOM_PHOTO_ROWS.slice(2).map((room) => <RoomPhotoGroup key={room.title} {...room} />)}
+      {ROOM_PHOTO_ROWS.slice(2).map(renderRoomPhotoGroup)}
     </div>
   );
 }
