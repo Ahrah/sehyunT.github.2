@@ -379,10 +379,11 @@ export default function App() {
       <main>
         <section ref={heroRef} className="hero-stage relative overflow-hidden px-6 pb-24 pt-32 sm:px-8 sm:pb-32 sm:pt-40 lg:min-h-[92vh] lg:px-12 lg:pb-20">
           <div className="hero-grid" />
-          <div className="relative mx-auto grid max-w-[1440px] items-center gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
-            <div>
-              <h1 className="mt-4 max-w-5xl text-[clamp(2.5rem,5.4vw,5.8rem)] font-black leading-[1.08] tracking-[-0.065em]">
-                중3부터 고3까지<br /><span className="hero-emphasis break-keep">입시 전략과 실행을 함께</span>
+          <div className="relative mx-auto grid max-w-[1440px] items-center gap-6 [letter-spacing:-0.035em] [word-spacing:0.035em] lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
+            <div className="[container-type:inline-size]">
+              <p className="mt-4 text-base font-semibold text-brand-ink/68 [letter-spacing:-0.055em] [word-spacing:0.055em] sm:text-lg">중3부터 고3까지</p>
+              <h1 className="mt-3 text-[clamp(1rem,8.5cqw,4.25rem)] font-black leading-[1.08] [letter-spacing:-0.07em] [word-spacing:0.07em]">
+                <span className="hero-emphasis hero-step-line">입시 전략과 실행을 함께</span>
               </h1>
               <p className="mt-9 max-w-2xl text-lg font-medium leading-[1.9] text-brand-ink/68 sm:text-xl">학생이 스스로 답을 찾을 수 있도록, 무엇을 더 알아보고 어떻게 준비할지 함께 고민합니다. 그 고민의 과정이 자소서와 학생부, 면접에서 드러나도록 합니다.</p>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
@@ -406,7 +407,7 @@ export default function App() {
                 </div>
               </div>
               <div className="absolute -bottom-7 -left-3 max-w-[260px] rounded-3xl bg-white p-5 shadow-xl sm:-left-10 sm:p-6">
-                <p className="text-sm font-normal leading-6">특목자사고/최상위권 학생부종합전형 전문</p>
+                <p className="text-sm font-normal leading-6 [letter-spacing:-0.05em] [word-spacing:0.05em]">특목자사고/최상위권 학생부종합전형 전문</p>
               </div>
             </div>
           </div>
