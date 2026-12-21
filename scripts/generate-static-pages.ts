@@ -21,6 +21,7 @@ import {
 } from './career-counseling-prerender';
 import { EBOOKS } from '../src/lib/ebooks';
 import { fetchResourcesPublic, type ResourceItem } from './fetch-public-resources';
+import { applyColumnRevision } from '../src/lib/columnRevisions';
 
 // ESM __dirname equivalent
 const __filename = fileURLToPath(import.meta.url);
@@ -141,7 +142,7 @@ async function main() {
     let resources: ResourceItem[] = [];
     
     try {
-      resources = await fetchResourcesPublic();
+      resources = await Promise.all((await fetchResourcesPublic()).map(applyColumnRevision));
       console.log(`✅ Found ${resources.length} resources`);
     } catch (fetchError) {
       console.warn('⚠️  Failed to fetch resources from Firestore:', fetchError);
