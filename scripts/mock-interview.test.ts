@@ -352,6 +352,24 @@ assert.equal(gs.MI.OPEN_REQUEST_TIME, undefined);
 assert.equal(gs.MI.FEE, MI_CONFIG.fee);
 assert.equal(gs.MI.AUTO_DEPOSIT_CHECK, true, '입금알림 자동 확인 켜짐 (2026-11-09 오픈)');
 assert.equal(gs.mi_extraRequestPurgeAt(), extraRequestPurgeAt());
+// 직접 접수는 목록 밖 날짜만 받고, 기존과 신규 보관 기한을 따로 적용합니다.
+const serverEval = (expr: string) => vm.runInNewContext(expr, sandbox);
+assert.equal(serverEval("mi_extraRequestKeepUntil('2026-12-21')"), '2027-01-21');
+assert.equal(serverEval("mi_extraRequestKeepUntil('2027-01-31')"), '2027-02-28');
+assert.equal(serverEval("mi_extraRequestKeepUntil('2028-01-31')"), '2028-02-29');
+assert.equal(serverEval("mi_directWishDateError({dateText:'2026-12-28'}, '2026-12-21', mi_allSlots())"), '');
+assert.match(serverEval("mi_directWishDateError({dateText:'2026-12-20'}, '2026-12-19', mi_allSlots())"), /이미 공개/);
+assert.match(serverEval("mi_directWishDateError({dateText:'2027-02-30'}, '2026-12-21', [])"), /다시 입력/);
+assert.match(serverEval("mi_directWishDateError({dateText:'2026-12-20'}, '2026-12-21', [])"), /지난 날짜/);
+assert.equal(
+  serverEval(`JSON.stringify(mi_expiredExtraRequestGroups(['2026-12-20','2027-01-21','','2026-12-20'], ${T('2026-12-21T00:00:00')}))`),
+  '[{"start":4,"count":2},{"start":2,"count":1}]',
+);
+assert.equal(
+  serverEval(`JSON.stringify(mi_expiredExtraRequestGroups(['2027-01-21'], ${T('2027-01-21T23:59:59')}))`),
+  '[]',
+);
+
 for (const f of [orGood, orFree, { ...orGood, dates: ['2026-12-14'] }, { ...orFree, timeText: '' }, { ...orGood, under14: true, guardianName: '' } as typeof orGood, { ...orGood, dates: [], times: [] }]) {
   assert.deepEqual([...gs.mi_validateExtraRequest(f)], validateExtraRequest(f), 'GS·TS 추가 오픈 검사 일치');
 }

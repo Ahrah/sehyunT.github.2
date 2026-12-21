@@ -22,7 +22,9 @@ var MI = {
   EXTRA_REQUEST_SHEET: '추가 오픈 신청',
   /** 예전 이름의 탭이 남아 있으면 같은 보관 기한에 함께 비웁니다. */
   EXTRA_REQUEST_OLD_SHEETS: ['오픈 알림 신청'],
+  // 이전 신청에 약속한 날짜는 연장하지 않습니다. 새 직접 신청은 접수일부터 한 달을 적용합니다.
   EXTRA_REQUEST_KEEP_UNTIL: '2026-12-20',
+  DIRECT_EXTRA_ONLY: true,
   EXTRA_REQUEST_PURPOSE: '대기·추가 타임 연락',
   FEE: 80000,
   CAPACITY: 4,
@@ -758,7 +760,26 @@ function mi_validateExtraRequest(f) {
   if (f.consentPrivacy !== true) e.push('개인정보 수집·이용에 동의해야 추가 오픈 신청을 할 수 있습니다.');
   return e;
 }
-function mi_extraRequestPurgeAt() { return Date.parse(MI.EXTRA_REQUEST_KEEP_UNTIL + 'T23:59:59.999+09:00'); }
+function mi_extraRequestPurgeAt(keepUntil) {
+  return Date.parse((keepUntil || MI.EXTRA_REQUEST_KEEP_UNTIL) + 'T23:59:59.999+09:00');
+}
+
+/** 신청일(KST)에 달력 한 달을 더합니다. 다음 달에 그 날짜가 없으면 말일로 맞춥니다. */
+function mi_extraRequestKeepUntil(ymd) {
+  var p = ymd.split('-').map(Number);
+  var last = new Date(Date.UTC(p[0], p[1] + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(p[0], p[1], Math.min(p[2], last))).toISOString().slice(0, 10);
+}
+
+function mi_directWishDateError(f, today, slots) {
+  var day = String(f.dateText || '');
+  var parsed = Date.parse(day + 'T00:00:00Z');
+  if ((f.dates && f.dates.length) || !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
+    !isFinite(parsed) || new Date(parsed).toISOString().slice(0, 10) !== day) return '희망 날짜를 다시 입력해 주세요.';
+  if (day < today) return '지난 날짜는 신청할 수 없습니다.';
+  if (slots.some(function (slot) { return slot.date === day; })) return '이미 공개한 날짜입니다. 목록에 없는 다른 날짜를 적어 주세요.';
+  return '';
+}
 
 /**
  * [입금알림] 메일 한 통을 읽습니다(선택 기능). 읽지 못하면 null.
@@ -802,7 +823,7 @@ function doGet(e) {
     if (!v || !mi_tokenOk(v, p.k)) return mi_json_({ ok: false, error: '신청을 찾지 못했습니다. 받은 확인 링크를 그대로 열어 주세요.' });
     return mi_json_(v);
   }
-  return mi_json_({ ok: true, open: mi_isOpen(now), openAt: MI.OPEN_AT, now: now, slots: mi_publicSlots(mi_summarize(rows, now)), extraSlots: MI.EXTRA_SLOTS });
+  return mi_json_({ ok: true, open: mi_isOpen(now), openAt: MI.OPEN_AT, now: now, slots: mi_publicSlots(mi_summarize(rows, now)), extraSlots: MI.EXTRA_SLOTS, directExtraRequest: MI.DIRECT_EXTRA_ONLY });
 }
 
 function doPost(e) {
@@ -818,6 +839,7 @@ function doPost(e) {
     return mi_json_(eb_handleOrder_(f, now));
   }
   if (f.action === 'extraRequest') return mi_extraRequest_(f, now);
+  if (MI.DIRECT_EXTRA_ONLY) return mi_json_({ ok: false, error: '정해진 타임의 새 예약은 받지 않습니다. 희망일 신청 화면을 다시 열어 주세요.' });
   if (!mi_isOpen(now)) return mi_json_({ ok: false, error: '11/9(월) 밤 9시에 신청이 열립니다.' });
   var errors = mi_validate(f);
   if (errors.length) return mi_json_({ ok: false, error: errors.join(' ') });
@@ -1120,6 +1142,13 @@ function mi_notifyOwner_(rows) {
 function mi_extraRequest_(f, now) {
   if (!mi_isOpen(now)) return mi_json_({ ok: false, error: '11/9(월) 밤 9시부터 신청할 수 있습니다.' });
   var errors = mi_validateExtraRequest(f);
+  var today = Utilities.formatDate(new Date(now), MI.TZ, 'yyyy-MM-dd');
+  if (MI.DIRECT_EXTRA_ONLY) {
+    var dateError = mi_directWishDateError(f, today, mi_allSlots());
+    if (dateError) errors.push(dateError);
+    if ((f.times && f.times.length) || !mi_str(f.timeText)) errors.push('희망 시간을 직접 적어 주세요.');
+    if (/^[=+@-]/.test(mi_str(f.name)) || /^[=+@-]/.test(mi_str(f.timeText))) errors.push('이름 또는 희망 시간의 첫 글자를 확인해 주세요.');
+  }
   if (errors.length) return mi_json_({ ok: false, error: errors.join(' ') });
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return mi_json_({ ok: false, error: '신청이 몰리고 있습니다. 잠시 뒤 다시 눌러 주세요.' });
@@ -1144,7 +1173,7 @@ function mi_extraRequest_(f, now) {
       '이름': mi_str(f.name, 40), '연락처': phone,
       // '만 14세 미만'·'보호자 …' 열은 그대로 두고 비워 둡니다.
       '개인정보 동의': 'Y', '동의 시각': new Date(now),
-      '이용 목적': MI.EXTRA_REQUEST_PURPOSE, '보관 기한': MI.EXTRA_REQUEST_KEEP_UNTIL, '메모': '',
+      '이용 목적': MI.EXTRA_REQUEST_PURPOSE, '보관 기한': MI.DIRECT_EXTRA_ONLY ? mi_extraRequestKeepUntil(today) : MI.EXTRA_REQUEST_KEEP_UNTIL, '메모': '',
       '모의면접 신청번호': mi_str(f.applicationId, 40)
     };
     sheet.appendRow(header.map(function (h) { return rec.hasOwnProperty(h) ? rec[h] : ''; }));
@@ -1159,13 +1188,36 @@ function mi_extraRequest_(f, now) {
   }
 }
 
-/** 보관 기한(12/20)이 지나면 '추가 오픈 신청' 탭(예전 이름 탭 포함)의 연락처 줄을 모두 지웁니다(머리글은 남김). */
+function mi_expiredExtraRequestGroups(retentionDates, now) {
+  var groups = [];
+  for (var i = retentionDates.length - 1; i >= 0; i--) {
+    var deadline = mi_extraRequestPurgeAt(retentionDates[i]);
+    if (!isFinite(deadline)) deadline = mi_extraRequestPurgeAt();
+    if (now <= deadline) continue;
+    var row = i + 2;
+    var prior = groups[groups.length - 1];
+    if (prior && prior.start === row + 1) {
+      prior.start = row;
+      prior.count++;
+    } else groups.push({ start: row, count: 1 });
+  }
+  return groups;
+}
+
+/** 기존 신청 기한은 유지하고, 신청별로 보관 기한이 지난 행만 제거합니다. */
 function mi_purgeExtraRequests_(now) {
-  if (now <= mi_extraRequestPurgeAt()) return;
   var ss = SpreadsheetApp.getActive();
   [MI.EXTRA_REQUEST_SHEET].concat(MI.EXTRA_REQUEST_OLD_SHEETS).forEach(function (name) {
     var sheet = ss.getSheetByName(name);
-    if (sheet && sheet.getLastRow() >= 2) sheet.deleteRows(2, sheet.getLastRow() - 1);
+    if (!sheet || sheet.getLastRow() < 2) return;
+    var header = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(String);
+    var col = header.indexOf('보관 기한');
+    var count = sheet.getLastRow() - 1;
+    var dates = col < 0 ? new Array(count).fill('') :
+      sheet.getRange(2, col + 1, count, 1).getValues().map(function (row) { return mi_toDateStr_(row[0]); });
+    mi_expiredExtraRequestGroups(dates, now).forEach(function (group) {
+      sheet.deleteRows(group.start, group.count);
+    });
   });
 }
 
