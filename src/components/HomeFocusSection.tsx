@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+const focusCenter = { x: 56, y: 55 };
+
 const focusWords = [
   { text: '경제', x: 10, y: 20 },
   { text: '역사', x: 78, y: 15 },
@@ -29,8 +31,8 @@ export function HomeFocusSection() {
       const stage = section.querySelector('[data-focus-stage]') as HTMLElement | null;
       if (!stage) return;
       const stageRect = stage.getBoundingClientRect();
-      const cx = stageRect.width / 2;
-      const cy = stageRect.height / 2;
+      const cx = stageRect.width * focusCenter.x / 100;
+      const cy = stageRect.height * focusCenter.y / 100;
 
       section.querySelectorAll<HTMLElement>('[data-focus-node]').forEach((node, index) => {
         const base = focusWords[index];
@@ -84,7 +86,7 @@ export function HomeFocusSection() {
             </div>
           </div>
           <div className="relative h-[470px] overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.025] sm:h-[560px]" data-focus-stage>
-            <div className="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-coral/50 bg-brand-coral/10 shadow-[0_0_80px_rgba(239,68,68,0.18)]" data-focus-core>
+            <div className="absolute h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-coral/50 bg-brand-coral/10 shadow-[0_0_80px_rgba(239,68,68,0.18)]" style={{ left: `${focusCenter.x}%`, top: `${focusCenter.y}%` }} data-focus-core>
               <div className="flex h-full items-center justify-center px-6 text-center text-lg font-black leading-7">나만의<br />탐구 질문</div>
             </div>
             {focusWords.map((word, index) => (
