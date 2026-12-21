@@ -380,7 +380,7 @@ export default function App() {
           <div className="hero-grid" />
           <div className="relative mx-auto grid max-w-[1440px] items-center gap-6 [letter-spacing:-0.035em] [word-spacing:0.035em] lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
             <div className="[container-type:inline-size]">
-              <p className="mt-4 text-base font-semibold text-brand-ink/68 [letter-spacing:-0.055em] [word-spacing:0.055em] sm:text-lg">중3부터 고3까지</p>
+              <p className="mt-4 text-[clamp(0.8rem,6.55cqw,3.28rem)] font-black leading-[1.08] text-black [letter-spacing:-0.075em] [word-spacing:0.075em]">중3부터 고3까지</p>
               <h1 className="mt-3 text-[clamp(1rem,8.5cqw,4.25rem)] font-black leading-[1.08] [letter-spacing:-0.07em] [word-spacing:0.07em]">
                 <span className="hero-emphasis hero-step-line">입시 전략과 실행을 함께</span>
               </h1>
