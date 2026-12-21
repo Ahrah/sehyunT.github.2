@@ -54,7 +54,7 @@ const Button = ({ children, className = '', variant = 'dark' }: { children: Reac
 };
 
 const BOOKS_LABEL = '입시는세연쌤 books';
-const NAV_PILL_CLASS = 'whitespace-nowrap rounded-full px-2.5 py-1 text-sm font-semibold text-white hover:opacity-90';
+const NAV_PILL_CLASS = 'whitespace-nowrap rounded-full px-2.5 py-1 text-sm font-medium text-white hover:opacity-90';
 const BOOKS_PILL_CLASS = `${NAV_PILL_CLASS} bg-brand-accent`;
 const CONSULT_PILL_CLASS = `${NAV_PILL_CLASS} bg-black ring-1 ring-inset ring-white/25`;
 
@@ -413,7 +413,7 @@ export default function App() {
                 </div>
               </div>
               <div className="absolute -bottom-5 left-1/2 w-max -translate-x-1/2 rounded-2xl bg-white px-4 py-2 shadow-xl sm:-left-10 sm:translate-x-0 sm:px-6 sm:py-2.5">
-                <p className="whitespace-nowrap text-[clamp(0.6875rem,3.4vw,0.875rem)] font-bold leading-5 [letter-spacing:-0.05em] [word-spacing:0.05em]">특목자사고/최상위권 학생부종합전형 전문</p>
+                <p className="whitespace-nowrap text-[clamp(0.6875rem,3.4vw,0.875rem)] font-semibold leading-5 [letter-spacing:-0.05em] [word-spacing:0.05em]">특목자사고/최상위권 학생부종합전형 전문</p>
               </div>
             </div>
           </div>
