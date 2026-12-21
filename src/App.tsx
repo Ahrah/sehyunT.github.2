@@ -419,12 +419,16 @@ export default function App() {
           </div>
         </section>
 
+        <div className="home-section-gap" aria-hidden="true" />
         <HomeFocusSection />
 
+        <div className="home-section-gap" aria-hidden="true" />
         <ProgramsSection />
 
+        <div className="home-section-gap" aria-hidden="true" />
         <StrategyMap />
 
+        <div className="home-section-gap" aria-hidden="true" />
         <LazyVisible
           id="resources"
           fallback={<section id="resources" className="scroll-mt-20 bg-brand-secondary py-40" />}
@@ -434,6 +438,7 @@ export default function App() {
           </Suspense>
         </LazyVisible>
 
+        <div className="home-section-gap" aria-hidden="true" />
         <section id="contact" className="relative overflow-hidden bg-brand-coral px-6 py-28 sm:px-8 sm:py-36 lg:px-12 lg:py-44">
           <div className="contact-ring" />
           <motion.div {...reveal} className="relative mx-auto max-w-5xl text-center">

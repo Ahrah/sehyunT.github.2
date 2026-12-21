@@ -9,6 +9,7 @@ import {
   schoolGroups,
   type SchoolDates,
 } from '../data/admissionDates';
+import { DaeipArchive } from './DaeipArchive';
 import { ProgramRoadmap } from './ProgramRoadmap';
 import {
   programGroups,
@@ -332,6 +333,8 @@ export function ProgramsSection() {
                   </div>
           </details>
         </motion.div>
+
+        <DaeipArchive />
 
         <div className="mt-20 space-y-16">
           {programGroups.map((group) => (

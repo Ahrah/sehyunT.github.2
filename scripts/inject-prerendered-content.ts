@@ -10,10 +10,13 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { SITE } from '../src/config/site';
 import { ADMISSION_CYCLE, ADMISSION_SOURCE_NOTE, officeWindows, schoolGroups } from '../src/data/admissionDates';
+import { daeipArchive } from '../src/data/daeipArchive';
 import { programGroups, programRoadmap } from '../src/data/programs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const htmlText = (value: string) => value.replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
 
 const DIST_DIR = path.join(__dirname, '../dist');
 const INDEX_HTML_PATH = path.join(DIST_DIR, 'index.html');
@@ -57,6 +60,7 @@ const homePageContent = `
       </div>
     </section>
 
+    <div class="home-section-gap" aria-hidden="true"></div>
     <!-- Programs Section -->
     <section id="programs" aria-label="프로그램" class="py-48 px-6 lg:px-12 max-w-7xl mx-auto">
       <div class="mb-16">
@@ -87,6 +91,16 @@ const homePageContent = `
         ${group.schools.map((school) => `<li>${school.name}${school.officePlan ? ' (교육청 기준)' : ''}: 원서 ${school.apply} · 자소서 ${school.essay} · 면접 ${school.interview} · 최종발표 ${school.result}</li>`).join('\n        ')}
       </ul>`).join('\n      ')}
       <p>${ADMISSION_SOURCE_NOTE}</p>
+      <section id="daeip-dates" class="mt-8 scroll-mt-28 rounded-[2rem] border border-brand-ink/10 bg-brand-paper p-6 sm:p-10">
+        <p>2027학년도 대입</p>
+        <h3>수시 원서접수·면접 일정</h3>
+        <p>수시 원서접수와 면접은 끝났습니다. 대학별 학생부교과·학생부종합 면접일과 수능최저학력기준은 아래에서 펼쳐 볼 수 있습니다.</p>
+        <ul>${daeipArchive.overview.map((item) => `<li>${htmlText(item.label)}: ${htmlText(item.date)} · ${htmlText(item.note)} (<a href="${htmlText(item.href)}">${htmlText(item.sourceLabel)}</a>)</li>`).join('')}</ul>
+        <details id="daeip-universities"><summary>대학별 일정 보기</summary>
+        <p>${htmlText(daeipArchive.note)}</p>
+        ${daeipArchive.schools.map((school) => `<details><summary>${htmlText(school.name)} · 원서 ${htmlText(school.apply)}</summary><ul>${school.tracks.map((track) => `<li>${htmlText(track.name)} · 면접 ${htmlText(track.interview)} · 수능최저 ${htmlText(track.minimum)}</li>`).join('')}</ul><p>${school.sources.map((source) => `<a href="${htmlText(source.href)}">${htmlText(source.label)}</a>`).join(' · ')}</p></details>`).join('')}
+        </details>
+      </section>
       ${programGroups.map((group) => `
       <div>
         <h3>${group.number} · ${group.eyebrow}</h3>
@@ -99,6 +113,7 @@ const homePageContent = `
       </div>`).join('\n      ')}
     </section>
 
+    <div class="home-section-gap" aria-hidden="true"></div>
     <!-- Strategy Map Section -->
     <section class="bg-brand-text py-40 px-6 lg:px-8 text-brand-bg">
       <div class="max-w-7xl mx-auto">
@@ -138,6 +153,7 @@ const homePageContent = `
       </div>
     </section>
 
+    <div class="home-section-gap" aria-hidden="true"></div>
     <!-- Contact Section -->
     <section class="bg-brand-text py-48 px-6 lg:px-8 text-center text-brand-bg">
       <div class="max-w-5xl mx-auto">
