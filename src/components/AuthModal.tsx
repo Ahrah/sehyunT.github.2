@@ -34,11 +34,12 @@ const authSchema = z.object({
 type AuthFormValues = z.infer<typeof authSchema>;
 
 interface AuthModalProps {
+  initialMode?: 'login' | 'signup';
   onClose: () => void;
 }
 
-export const AuthModal = ({ onClose }: AuthModalProps) => {
-  const [isSignUp, setIsSignUp] = useState(false);
+export const AuthModal = ({ onClose, initialMode = 'login' }: AuthModalProps) => {
+  const [isSignUp, setIsSignUp] = useState(initialMode === 'signup');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
