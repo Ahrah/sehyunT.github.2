@@ -24,7 +24,7 @@ const INDEX_HTML_PATH = path.join(DIST_DIR, 'index.html');
 // Extract the static content from the home page
 const homePageContent = `
 <div class="min-h-screen bg-brand-bg text-brand-text font-sans antialiased">
-  <main>
+  <main class="home-width-scope">
     <!-- Hero Section -->
     <section class="relative overflow-hidden pt-48 pb-32 px-6 lg:px-8">
       <div class="mx-auto max-w-7xl">
@@ -182,7 +182,7 @@ const homePageContent = `
   </main>
 
   <!-- Footer -->
-  <footer class="py-24 sm:py-32 px-6 lg:px-8 border-t border-brand-light-gray bg-brand-bg">
+  <footer class="home-width-scope py-24 sm:py-32 px-6 lg:px-8 border-t border-brand-light-gray bg-brand-bg">
     <div class="max-w-7xl mx-auto">
       <div class="mb-8">
         <div class="text-3xl sm:text-4xl font-black tracking-tighter">SEHYUN T</div>
