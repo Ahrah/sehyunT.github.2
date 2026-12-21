@@ -205,7 +205,7 @@ const StrategyMap = () => {
         <div className="grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
           <div className="[container-type:inline-size]"><p className="section-label text-brand-coral">What Matters</p><h3 className="mt-7 break-keep text-4xl font-black leading-[1.05] tracking-[-0.06em] sm:text-6xl lg:whitespace-nowrap lg:text-[clamp(1.6rem,8.25cqw,3.5rem)]">좋은 전략은 학생을 닮는다</h3></div>
           <div className="lg:pt-10">
-            <p className="belief-quote text-2xl text-white sm:text-3xl">
+            <p className="belief-quote text-[22px] text-white sm:text-[28px]">
               <span>"학생에게 필요한 것은 자신의 질문을 만들고 여러 관점에서 자료를 읽으며 끝까지 생각해보는 경험입니다. 그럴듯한 활동의 개수보다 이 경험이 더 중요합니다.</span>{' '}
               <span>그 과정이 쌓이면 기록에서는 탐구의 깊이가 보이고, 면접에서는 짧은 시간 안에도 자신의 생각을 설명할 수 있습니다."</span>
             </p>
