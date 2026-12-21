@@ -40,7 +40,7 @@ const strategySteps = [
   { number: '01', title: '관심사를 살핍니다', label: 'Discover', text: '다양한 진로 분야를 제시하고, 학생의 관심을 바탕으로 진로 방향을 정합니다.' },
   { number: '02', title: '질문을 좁힙니다', label: 'Define', text: '진로에 맞는 목표 학교와 전형을 정하고, 탐구 주제를 선정합니다.' },
   { number: '03', title: '탐구를 깊게 만듭니다', label: 'Design', text: '각 학년에 맞는 깊이의 탐구를 만들어갑니다.' },
-  { number: '04', title: '기록하고 말하는 힘으로 남깁니다', label: 'Refine', text: '고등학교 진학 후 학기 단위로 학생부종합전형 생기부를 관리합니다.' },
+  { number: '04', title: '기록하고 말하는 힘으로 남깁니다', label: 'Do&Refine', text: '학기 단위로 생기부를 관리하고 면접까지 함께 준비합니다.' },
 ];
 
 
