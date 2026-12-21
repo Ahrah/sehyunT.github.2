@@ -10,6 +10,7 @@ import { encryptPayload, decryptPayload } from '../lib/protect';
 import { saveResourcePassword, getResourcePassword, deleteResourcePassword } from '../lib/adminPasswordStore';
 import { AuthModal } from './AuthModal';
 import { ClassReviews } from './ClassReviews';
+import { applyColumnRevision } from '../lib/columnRevisions';
 
 interface ResourceItem {
   id: string;
@@ -147,11 +148,11 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdm
           return timeB - timeA;
         });
       }
-      setItems(fetched.map((item) => (
+      setItems(await Promise.all(fetched.map((item) => (
         item.membersOnly
           ? { ...item, content: undefined, fileUrl: '', fileName: '', images: undefined }
-          : item
-      )));
+          : applyColumnRevision({ ...item, category: classifyResourceCategory(item) })
+      ))));
     } catch (err) {
       console.error("Error fetching resource items:", err);
     } finally {
@@ -1648,6 +1649,15 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdm
                     </div>
                   )}
                 </>
+              )}
+
+              {selectedArticle.fileType === 'article' && !selectedArticle.locked && !selectedArticle.lockCipher && !selectedArticle.membersOnly && (
+                <div className="mt-10">
+                  <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex min-h-12 items-center bg-brand-text px-6 py-3 font-semibold text-brand-bg hover:bg-brand-accent">
+                    상담 신청
+                  </a>
+                </div>
               )}
 
               <div className="mt-12 pt-8 border-t border-brand-light-gray flex justify-center">

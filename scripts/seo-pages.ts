@@ -460,7 +460,7 @@ export function resourcePageHtml(r: ResourceLike): string {
     <article>
 ${content}
     </article>
-${ctaBlock(category === '고입' ? '고입' : category === '대입' ? '대입' : undefined)}
+    ${hasArticle ? `<div style="margin-top:36px"><a class="btn" href="${CONSULT_URL}" target="_blank" rel="noopener noreferrer">상담 신청</a></div>` : ctaBlock(category === '고입' ? '고입' : category === '대입' ? '대입' : undefined)}
     <div class="related">
       ${KEYWORD_LINKS.map(k => `<a href="/${k.slug}/">→ 입시는세연쌤 ${k.label} 안내</a>`).join('\n      ')}
     </div>`;
