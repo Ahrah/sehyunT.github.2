@@ -901,7 +901,7 @@ export const ResourcesSection = ({ isAdmin: propIsAdmin, onOpenSignUp }: { isAdm
     });
 
   return (
-    <section id="resources" className="py-40 px-5 lg:px-8 bg-brand-secondary scroll-mt-20">
+    <section id="resources" className="py-40 px-7 lg:px-8 bg-brand-secondary scroll-mt-20">
       <div className="resources-content max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-24 pb-12 border-b-2 border-brand-text/10">
           <div>
