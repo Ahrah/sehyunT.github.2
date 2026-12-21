@@ -29,7 +29,7 @@ const homePageContent = `
           학생마다 다른 길을 설계합니다
         </div>
         <div class="[container-type:inline-size]">
-          <p class="mb-3 text-base font-semibold [letter-spacing:-0.055em] [word-spacing:0.055em] sm:text-lg">중3부터 고3까지</p>
+          <p class="mb-3 text-[clamp(0.8rem,6.55cqw,3.28rem)] font-black leading-[1.08] text-black [letter-spacing:-0.075em] [word-spacing:0.075em]">중3부터 고3까지</p>
           <h1 class="mb-8 text-[clamp(1rem,8.5cqw,4.25rem)] font-black leading-[1.08] [letter-spacing:-0.07em] [word-spacing:0.07em]">
             <span class="text-brand-accent whitespace-nowrap">입시 전략과 실행을 함께</span>
           </h1>
