@@ -182,3 +182,8 @@
   object-fit: contain; border-radius: 6px; background: #fff;
 }
 .mi-room-photos + .mi-hero { padding-top: 24px; }
+
+.mi-room-thumbs:has(> img:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 520px) {
+  .mi-room-thumbs:has(> img:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
