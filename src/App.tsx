@@ -271,6 +271,7 @@ function LazyVisible({
 
 export default function App() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authInitialMode, setAuthInitialMode] = useState<'login' | 'signup'>('login');
   const [isMyPageOpen, setIsMyPageOpen] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -367,7 +368,7 @@ export default function App() {
   return (
     <div id="top" className="min-h-screen bg-brand-paper text-brand-ink selection:bg-brand-coral/35">
       <Suspense fallback={null}>
-        <AnimatePresence>{isAuthModalOpen && <AuthModal onClose={() => setIsAuthModalOpen(false)} />}</AnimatePresence>
+        <AnimatePresence>{isAuthModalOpen && <AuthModal initialMode={authInitialMode} onClose={() => { setIsAuthModalOpen(false); setAuthInitialMode('login'); }} />}</AnimatePresence>
         <AnimatePresence>{isMyPageOpen && <MyPage cartUid={cartUid} onClose={() => setIsMyPageOpen(false)} />}</AnimatePresence>
         <AnimatePresence>{isAdminOpen && user?.email === ADMIN_EMAIL && <AdminDashboard onBack={() => setIsAdminOpen(false)} />}</AnimatePresence>
         {legalModalType && <LegalModal isOpen type={legalModalType} onClose={() => setLegalModalType(null)} />}
@@ -423,7 +424,7 @@ export default function App() {
           fallback={<section id="resources" className="scroll-mt-20 bg-brand-secondary py-40" />}
         >
           <Suspense fallback={<section id="resources" className="scroll-mt-20 bg-brand-secondary py-40" />}>
-            <ResourcesSection isAdmin={user?.email === ADMIN_EMAIL} onOpenAuth={() => setIsAuthModalOpen(true)} />
+            <ResourcesSection isAdmin={user?.email === ADMIN_EMAIL} onOpenSignUp={() => { setAuthInitialMode('signup'); setIsAuthModalOpen(true); }} />
           </Suspense>
         </LazyVisible>
 
