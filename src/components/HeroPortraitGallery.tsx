@@ -19,6 +19,8 @@ type GallerySlide = {
   objectPosition?: string;
   showFounder?: boolean;
   lightbox?: boolean;
+  /** 촬영 연도 표기. 예: '2024년'. 없으면 배지 미표시 */
+  year?: string;
 };
 
 const SLIDES: GallerySlide[] = [
@@ -56,6 +58,7 @@ const SLIDES: GallerySlide[] = [
     width: 800,
     height: 450,
     objectPosition: 'center 35%',
+    year: '2024년',
   },
   {
     id: '03-interview',
@@ -66,6 +69,7 @@ const SLIDES: GallerySlide[] = [
     width: 800,
     height: 534,
     objectPosition: 'center 40%',
+    year: '2026년',
   },
   {
     id: '04-filming',
@@ -76,6 +80,7 @@ const SLIDES: GallerySlide[] = [
     width: 800,
     height: 1066,
     objectPosition: 'center 35%',
+    year: '2023년',
   },
   {
     id: '05-review-ewha',
@@ -142,6 +147,15 @@ function SlideMedia({ slide, priority }: { slide: GallerySlide; priority: boolea
         draggable={false}
       />
     </picture>
+  );
+}
+
+function YearBadge({ year, className = '' }: { year: string; className?: string }) {
+  // 시각 배지. 연도 안내는 슬라이드/라이트박스 aria-label·img alt로 전달.
+  return (
+    <span className={`hero-portrait-year ${className}`.trim()} aria-hidden="true">
+      {year}
+    </span>
   );
 }
 
@@ -306,6 +320,7 @@ export function HeroPortraitGallery() {
                         <p className="mt-2 text-2xl font-black">조세연</p>
                       </div>
                     )}
+                    {isFront && slide.year && <YearBadge year={slide.year} />}
                   </div>
                 </div>
               );
@@ -319,7 +334,7 @@ export function HeroPortraitGallery() {
               onClick={onFrontActivate}
               role="group"
               aria-roledescription="slide"
-              aria-label={`${index + 1} / ${count}. ${active.alt}${active.lightbox ? '. 클릭하면 확대 보기' : ''}`}
+              aria-label={`${index + 1} / ${count}. ${active.alt}${active.year ? `. ${active.year}` : ''}${active.lightbox ? '. 클릭하면 확대 보기' : ''}`}
             />
           </div>
 
@@ -371,7 +386,7 @@ export function HeroPortraitGallery() {
           className="fixed inset-0 z-[90] flex items-center justify-center bg-brand-ink/75 p-4 sm:p-8"
           role="dialog"
           aria-modal="true"
-          aria-label={`${active.alt} 확대 보기`}
+          aria-label={`${active.alt} 확대 보기${active.year ? `. ${active.year}` : ''}`}
           onClick={() => setLightboxOpen(false)}
         >
           <button
@@ -383,16 +398,22 @@ export function HeroPortraitGallery() {
           >
             <X size={20} aria-hidden />
           </button>
-          <picture className="max-h-[min(92vh,920px)] max-w-[min(100%,720px)]" onClick={(event) => event.stopPropagation()}>
-            {active.webp && <source type="image/webp" srcSet={active.webp} />}
-            <img
-              src={active.jpg}
-              alt={active.alt}
-              className="max-h-[min(92vh,920px)] w-auto max-w-full rounded-lg bg-white object-contain shadow-2xl"
-              width={active.width}
-              height={active.height}
-            />
-          </picture>
+          <div
+            className="relative max-h-[min(92vh,920px)] max-w-[min(100%,720px)]"
+            onClick={(event) => event.stopPropagation()}
+          >
+            {active.year && <YearBadge year={active.year} className="hero-portrait-year--lightbox" />}
+            <picture>
+              {active.webp && <source type="image/webp" srcSet={active.webp} />}
+              <img
+                src={active.jpg}
+                alt={`${active.alt}${active.year ? `, ${active.year}` : ''}`}
+                className="max-h-[min(92vh,920px)] w-auto max-w-full rounded-lg bg-white object-contain shadow-2xl"
+                width={active.width}
+                height={active.height}
+              />
+            </picture>
+          </div>
         </div>,
         document.body,
       )}
