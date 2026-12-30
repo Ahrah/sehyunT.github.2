@@ -48,6 +48,7 @@ const SLIDES: GallerySlide[] = [
     width: 787,
     height: 1400,
     objectPosition: 'center 30%',
+    year: '2025년',
   },
   {
     id: '02-class-smile',
@@ -150,10 +151,10 @@ function SlideMedia({ slide, priority }: { slide: GallerySlide; priority: boolea
   );
 }
 
-function YearBadge({ year, className = '' }: { year: string; className?: string }) {
-  // 시각 배지. 연도 안내는 슬라이드/라이트박스 aria-label·img alt로 전달.
+function YearBadge({ year }: { year: string }) {
+  // 시각 배지. 연도 안내는 슬라이드 aria-label로 전달.
   return (
-    <span className={`hero-portrait-year ${className}`.trim()} aria-hidden="true">
+    <span className="hero-portrait-year" aria-hidden="true">
       {year}
     </span>
   );
@@ -386,7 +387,7 @@ export function HeroPortraitGallery() {
           className="fixed inset-0 z-[90] flex items-center justify-center bg-brand-ink/75 p-4 sm:p-8"
           role="dialog"
           aria-modal="true"
-          aria-label={`${active.alt} 확대 보기${active.year ? `. ${active.year}` : ''}`}
+          aria-label={`${active.alt} 확대 보기`}
           onClick={() => setLightboxOpen(false)}
         >
           <button
@@ -398,22 +399,16 @@ export function HeroPortraitGallery() {
           >
             <X size={20} aria-hidden />
           </button>
-          <div
-            className="relative max-h-[min(92vh,920px)] max-w-[min(100%,720px)]"
-            onClick={(event) => event.stopPropagation()}
-          >
-            {active.year && <YearBadge year={active.year} className="hero-portrait-year--lightbox" />}
-            <picture>
-              {active.webp && <source type="image/webp" srcSet={active.webp} />}
-              <img
-                src={active.jpg}
-                alt={`${active.alt}${active.year ? `, ${active.year}` : ''}`}
-                className="max-h-[min(92vh,920px)] w-auto max-w-full rounded-lg bg-white object-contain shadow-2xl"
-                width={active.width}
-                height={active.height}
-              />
-            </picture>
-          </div>
+          <picture className="max-h-[min(92vh,920px)] max-w-[min(100%,720px)]" onClick={(event) => event.stopPropagation()}>
+            {active.webp && <source type="image/webp" srcSet={active.webp} />}
+            <img
+              src={active.jpg}
+              alt={active.alt}
+              className="max-h-[min(92vh,920px)] w-auto max-w-full rounded-lg bg-white object-contain shadow-2xl"
+              width={active.width}
+              height={active.height}
+            />
+          </picture>
         </div>,
         document.body,
       )}

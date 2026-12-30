@@ -166,14 +166,6 @@ html.hero-lightbox-open body {
   pointer-events: none;
 }
 
-.hero-portrait-year--lightbox {
-  top: 0.85rem;
-  left: 0.85rem;
-  z-index: 2;
-  font-size: 0.8125rem;
-  padding: 0.3rem 0.65rem;
-}
-
 .hero-portrait-nav {
   width: 2.35rem;
   height: 2.35rem;
