@@ -262,7 +262,10 @@ const heroEnd = appSrc.indexOf('<ProgramsSection');
 const heroSrc = appSrc.slice(heroStart, heroEnd === -1 ? appSrc.indexOf('<StrategyMap />') : heroEnd);
 assert.equal(heroSrc.includes('whileInView'), false);
 assert.equal(heroSrc.includes('opacity: 0'), false);
-assert.equal(heroSrc.includes('<picture'), true);
+assert.equal(heroSrc.includes('<HeroPortraitGallery'), true);
+const heroGallerySrc = fs.readFileSync(path.join(root, 'src/components/HeroPortraitGallery.tsx'), 'utf-8');
+assert.equal(heroGallerySrc.includes('<picture'), true);
+assert.equal(heroGallerySrc.includes('IMG_1441-800'), true);
 
 const programsPublic = [
   fs.readFileSync(path.join(root, 'src/data/programs.ts'), 'utf-8'),
@@ -507,8 +510,8 @@ assert.equal(careerCopy.includes('중1~고1'), true);
 assert.equal(careerCopy.includes('10만 원'), true);
 assert.equal(appSrc.includes("['비수도권 진로 상담', '/jinro-counseling/']"), false);
 assert.equal(appSrc.includes("['진로 상담', '/jinro-counseling/']"), false);
-assert.equal(appSrc.includes("aspectRatio: '4 / 5'"), true);
-assert.equal(appSrc.includes('aspect-[4/5]'), true);
+assert.equal(heroGallerySrc.includes("aspectRatio: '4 / 5'"), true);
+assert.equal(heroGallerySrc.includes('aspect-[4/5]'), true);
 
 const ccPageSrc = fs.readFileSync(path.join(root, 'src/pages/CareerCounselingPage.tsx'), 'utf-8');
 assert.equal(ccPageSrc.includes("from 'motion/react'"), false);

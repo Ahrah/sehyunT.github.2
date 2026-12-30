@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { SITE, NOTO_SERIF_KR_HREF, ensureStylesheet } from './config/site';
 import { HomeFocusSection } from './components/HomeFocusSection';
+import { HeroPortraitGallery } from './components/HeroPortraitGallery';
 import { ProgramsSection } from './components/ProgramsSection';
 import { CART_EVENT, PREVIEW_CART_UID, readCart, safeNext, syncCartOnLogin } from './lib/cart';
 import { isTestMode } from './lib/ebooksApi';
@@ -402,19 +403,7 @@ export default function App() {
             </div>
 
             <div ref={portraitRef} className="relative mx-auto w-[92%] max-w-[20rem] lg:mr-0 lg:w-full lg:max-w-[min(31.25rem,26.9vw)]" style={{ willChange: 'transform' }}>
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2.2rem] bg-brand-sand shadow-[0_35px_90px_rgba(28,34,40,0.17)]" style={{ aspectRatio: '4 / 5' }}>
-                <picture className="absolute inset-0 block h-full w-full">
-                  <source type="image/webp" srcSet="/IMG_1441-800.webp 800w, /IMG_1441.webp 1536w" sizes="(max-width: 1024px) 81vw, 27vw" />
-                  <img src="/IMG_1441-800.jpg" srcSet="/IMG_1441-800.jpg 800w, /IMG_1441.jpg 1536w" sizes="(max-width: 1024px) 81vw, 27vw" alt="입시 컨설턴트 조세연" className="h-full w-full object-cover object-[center_23%]" width={800} height={1200} style={{ aspectRatio: '4 / 5' }} loading="eager" fetchPriority="high" decoding="async" />
-                </picture>
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-ink/85 via-brand-ink/20 to-transparent px-7 pb-7 pt-32 text-white sm:px-9 sm:pb-9">
-                  <p className="text-xs font-black uppercase tracking-[0.22em] text-brand-coral">Founder · Admissions Consultant</p>
-                  <p className="mt-2 text-2xl font-black">조세연</p>
-                </div>
-              </div>
-              <div className="absolute -bottom-5 left-1/2 w-max -translate-x-1/2 rounded-2xl bg-white px-4 py-2 shadow-xl sm:-left-10 sm:translate-x-0 sm:px-6 sm:py-2.5">
-                <p className="whitespace-nowrap text-[clamp(0.6875rem,3.4vw,0.875rem)] font-semibold leading-5 [letter-spacing:-0.05em] [word-spacing:0.05em]">특목자사고/최상위권 학생부종합전형 전문</p>
-              </div>
+              <HeroPortraitGallery />
             </div>
           </div>
         </section>
