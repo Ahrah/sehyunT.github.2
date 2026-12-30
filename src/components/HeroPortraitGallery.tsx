@@ -19,6 +19,8 @@ type GallerySlide = {
   objectPosition?: string;
   showFounder?: boolean;
   lightbox?: boolean;
+  /** 촬영 연도 표기. 예: '2024년'. 없으면 배지 미표시 */
+  year?: string;
 };
 
 const SLIDES: GallerySlide[] = [
@@ -46,6 +48,7 @@ const SLIDES: GallerySlide[] = [
     width: 787,
     height: 1400,
     objectPosition: 'center 30%',
+    year: '2025년',
   },
   {
     id: '02-class-smile',
@@ -56,6 +59,7 @@ const SLIDES: GallerySlide[] = [
     width: 800,
     height: 450,
     objectPosition: 'center 35%',
+    year: '2024년',
   },
   {
     id: '03-interview',
@@ -66,6 +70,7 @@ const SLIDES: GallerySlide[] = [
     width: 800,
     height: 534,
     objectPosition: 'center 40%',
+    year: '2026년',
   },
   {
     id: '04-filming',
@@ -76,6 +81,7 @@ const SLIDES: GallerySlide[] = [
     width: 800,
     height: 1066,
     objectPosition: 'center 35%',
+    year: '2023년',
   },
   {
     id: '05-review-ewha',
@@ -142,6 +148,15 @@ function SlideMedia({ slide, priority }: { slide: GallerySlide; priority: boolea
         draggable={false}
       />
     </picture>
+  );
+}
+
+function YearBadge({ year }: { year: string }) {
+  // 시각 배지. 연도 안내는 슬라이드 aria-label로 전달.
+  return (
+    <span className="hero-portrait-year" aria-hidden="true">
+      {year}
+    </span>
   );
 }
 
@@ -306,6 +321,7 @@ export function HeroPortraitGallery() {
                         <p className="mt-2 text-2xl font-black">조세연</p>
                       </div>
                     )}
+                    {isFront && slide.year && <YearBadge year={slide.year} />}
                   </div>
                 </div>
               );
@@ -319,7 +335,7 @@ export function HeroPortraitGallery() {
               onClick={onFrontActivate}
               role="group"
               aria-roledescription="slide"
-              aria-label={`${index + 1} / ${count}. ${active.alt}${active.lightbox ? '. 클릭하면 확대 보기' : ''}`}
+              aria-label={`${index + 1} / ${count}. ${active.alt}${active.year ? `. ${active.year}` : ''}${active.lightbox ? '. 클릭하면 확대 보기' : ''}`}
             />
           </div>
 
