@@ -512,6 +512,12 @@ assert.equal(appSrc.includes("['비수도권 진로 상담', '/jinro-counseling/
 assert.equal(appSrc.includes("['진로 상담', '/jinro-counseling/']"), false);
 assert.equal(heroGallerySrc.includes("aspectRatio: '4 / 5'"), true);
 assert.equal(heroGallerySrc.includes('aspect-[4/5]'), true);
+// 왼쪽 빼꼼(is-back-2, -X) = 이전, 오른쪽 빼꼼(is-back-1, +X) = 다음
+assert.match(heroGallerySrc, /wrapIndex\(index \+ 1,\s*count\)/);
+assert.match(heroGallerySrc, /wrapIndex\(index - 1,\s*count\)/);
+assert.equal(heroGallerySrc.includes('index + depth'), false);
+assert.match(indexCss, /\.hero-portrait-card\.is-back-1 \{[^}]*translate3d\(\s*[0-9.]+rem/);
+assert.match(indexCss, /\.hero-portrait-card\.is-back-2 \{[^}]*translate3d\(\s*-[0-9.]+rem/);
 
 const ccPageSrc = fs.readFileSync(path.join(root, 'src/pages/CareerCounselingPage.tsx'), 'utf-8');
 assert.equal(ccPageSrc.includes("from 'motion/react'"), false);

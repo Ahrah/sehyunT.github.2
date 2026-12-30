@@ -271,9 +271,12 @@ export function HeroPortraitGallery() {
     go(1);
   };
 
-  const stackIndexes = Array.from({ length: Math.min(STACK_DEPTH, count) }, (_, depth) =>
-    wrapIndex(index + depth, count),
-  );
+  // is-back-1 (+X) = 오른쪽 빼꼼 → 다음 사진; is-back-2 (-X) = 왼쪽 빼꼼 → 이전 사진
+  const stackIndexes = [
+    wrapIndex(index, count),
+    wrapIndex(index + 1, count),
+    wrapIndex(index - 1, count),
+  ].slice(0, Math.min(STACK_DEPTH, count));
 
   return (
     <>
