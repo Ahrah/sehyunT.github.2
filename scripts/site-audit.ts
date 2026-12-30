@@ -2,7 +2,6 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CAREER_COUNSELING_SLUG } from './career-counseling-prerender';
 import { fetchResourcesPublic } from './fetch-public-resources';
 import { KEYWORD_PAGES, isGatedResource } from './seo-pages';
 
@@ -205,10 +204,10 @@ async function expectedPublicCount(): Promise<{ expected: number | null; note: s
   try {
     const resources = await fetchResourcesPublic(12_000);
     const publicCount = resources.filter((item) => !isGatedResource(item)).length;
-    const staticCount = 1 + 1 + KEYWORD_PAGES.length;
+    const staticCount = 1 + KEYWORD_PAGES.length;
     return {
       expected: staticCount + publicCount,
-      note: `공개 자료 ${publicCount} + 고정 페이지 ${staticCount}(홈, /${CAREER_COUNSELING_SLUG}/, 키워드 ${KEYWORD_PAGES.length}) = ${staticCount + publicCount}`,
+      note: `공개 자료 ${publicCount} + 고정 페이지 ${staticCount}(홈, 키워드 ${KEYWORD_PAGES.length}) = ${staticCount + publicCount}`,
     };
   } catch (err: any) {
     return { expected: null, note: `자료실을 읽지 못했습니다 (${err?.message || err}).` };
@@ -388,9 +387,9 @@ async function main() {
 
   const lighthouseTargets = [
     { label: '홈', url: `${ORIGIN}/` },
-    { label: '프로그램(진로 상담)', url: `${ORIGIN}/${CAREER_COUNSELING_SLUG}/` },
+    { label: '생기부 컨설팅', url: `${ORIGIN}/saenggibu-consulting/` },
   ];
-  extras.push('- 프로그램 본문은 `/#programs`라 홈과 HTML이 같아, Lighthouse 두 번째는 `/jinro-counseling/`을 측정했습니다.');
+  extras.push('- 프로그램 본문은 `/#programs`라 홈과 HTML이 같아, Lighthouse 두 번째는 `/saenggibu-consulting/`을 측정했습니다.');
   if (!chromePath()) {
     add('lighthouse', 'warn', 'Chrome을 찾지 못해 Lighthouse를 건너뛰었습니다. CHROME_PATH를 지정하면 됩니다.');
   } else {

@@ -41,7 +41,6 @@ const homePageContent = `
           학생이 스스로 답을 찾을 수 있도록, 무엇을 더 알아보고 어떻게 준비할지 함께 고민합니다. 그 고민의 과정이 자소서와 학생부, 면접에서 드러나도록 합니다.
         </p>
         <nav aria-label="컨설팅 바로가기" class="flex flex-wrap gap-3">
-          <a href="/jinro-counseling/">진로 컨설팅</a>
           <a href="/saenggibu-consulting/">생기부 컨설팅</a>
           <a href="/jasoseo-consulting/">자소서 컨설팅</a>
           <a href="/interview-consulting/">면접 컨설팅</a>
@@ -193,7 +192,6 @@ const homePageContent = `
         <a href="${SITE.kakaoOpenChatUrl}" target="_blank" rel="noopener noreferrer" class="mt-6 inline-flex h-12 items-center justify-center bg-brand-text px-6 text-sm font-bold text-brand-bg hover:bg-brand-accent transition-colors">학종 질문·정보방 들어가기</a>
       </div>
       <nav aria-label="컨설팅 안내" class="mt-16 flex flex-wrap gap-x-6 gap-y-3 text-sm font-black">
-        <a href="/jinro-counseling/">진로 컨설팅</a>
         <a href="/saenggibu-consulting/">생기부 컨설팅</a>
         <a href="/jasoseo-consulting/">자소서 컨설팅</a>
         <a href="/interview-consulting/">면접 컨설팅</a>

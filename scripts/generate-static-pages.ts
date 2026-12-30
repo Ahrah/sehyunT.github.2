@@ -12,13 +12,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { KEYWORD_PAGES, isGatedResource, keywordPageHtml, resourcePageHtml, linksPageHtml } from './seo-pages';
-import {
-  CAREER_COUNSELING_CANONICAL,
-  CAREER_COUNSELING_SLUG,
-  applyCareerCounselingSpaShell,
-  assertNoSensitiveCopy,
-  buildCareerCounselingPrerenderHtml,
-} from './career-counseling-prerender';
+import { CAREER_COUNSELING_SLUG } from '../src/lib/careerCounselingPath';
 import { EBOOKS } from '../src/lib/ebooks';
 import { fetchResourcesPublic, type ResourceItem } from './fetch-public-resources';
 import { applyColumnRevision } from '../src/lib/columnRevisions';
@@ -52,22 +46,30 @@ const DOMAIN = 'https://sehyunt.re.kr';
 const DIST_DIR = path.join(__dirname, '../dist');
 const RESOURCES_DIR = path.join(DIST_DIR, 'resources');
 
+const CAREER_COUNSELING_REDIRECT_HTML = `<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>입시는세연쌤</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href="${DOMAIN}/" />
+    <meta http-equiv="refresh" content="0;url=/" />
+    <script>
+      location.replace('/');
+    </script>
+  </head>
+  <body>
+    <p><a href="/">홈으로 이동</a></p>
+  </body>
+</html>
+`;
+
 // Ensure directories exist
 function ensureDir(dir: string) {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
-}
-
-function inlineLocalStylesheets(html: string, distDir: string): string {
-  return html.replace(
-    /<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/g,
-    (full, href: string) => {
-      const file = path.join(distDir, href.replace(/^\//, ''));
-      if (!fs.existsSync(file)) return full;
-      return `<style data-href="${href}">${fs.readFileSync(file, 'utf-8')}</style>`;
-    },
-  );
 }
 
 // Generate HTML for a resource page (full article body for public articles, no redirect)
@@ -88,11 +90,6 @@ function generateSitemap(resources: ResourceItem[]): string {
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>`),
-    `  <url>
-    <loc>${CAREER_COUNSELING_CANONICAL}</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>`,
     // 입시는세연쌤 books 목록과 책별 상세
     ...['/ebooks/', ...EBOOKS.map(b => `/ebooks/${b.id}/`)].map(u => `  <url>
     <loc>${DOMAIN}${u}</loc>
@@ -185,45 +182,12 @@ async function main() {
     });
     console.log(`✅ Generated ${KEYWORD_PAGES.length} keyword pages`);
 
-    // SPA route + prerender for 진로 컨설팅
-    console.log('🧭 Generating /jinro-counseling/ SPA shell with prerender...');
-    const counselingPrerenderHtml = buildCareerCounselingPrerenderHtml(Date.now());
-    assertNoSensitiveCopy(counselingPrerenderHtml);
+    // Retired public route: keep /jinro-counseling/ as a noindex home redirect for GitHub Pages.
+    console.log('↪️  Writing /jinro-counseling/ home redirect...');
     const counselingDir = path.join(DIST_DIR, CAREER_COUNSELING_SLUG);
-    const counselingBuilt = path.join(counselingDir, 'index.html');
-    if (!fs.existsSync(counselingBuilt)) {
-      throw new Error('Vite MPA output dist/jinro-counseling/index.html is required');
-    }
-    let counselingHtml = applyCareerCounselingSpaShell(
-      fs.readFileSync(counselingBuilt, 'utf-8'),
-      counselingPrerenderHtml,
-    );
-    counselingHtml = inlineLocalStylesheets(counselingHtml, DIST_DIR);
-    if (/IMG_1441/.test(counselingHtml)) {
-      throw new Error('Counseling HTML still preloads the home hero image');
-    }
-    if (/\/assets\/index-[^"]+\.(js|css)/.test(counselingHtml)) {
-      throw new Error('Counseling HTML still references the home bundle');
-    }
-    if (/rel="modulepreload"[^>]*fb-(?:app|auth|firestore|storage)-/.test(counselingHtml)) {
-      throw new Error('Counseling HTML still modulepreloads Firebase chunks');
-    }
-    if (!/rel="modulepreload"[^>]*\/assets\/site-/.test(counselingHtml)) {
-      throw new Error('Counseling HTML must keep the site chunk modulepreload');
-    }
-    const counselingJsHref = counselingHtml.match(/src="(\/assets\/counseling-[^"]+\.js)"/)?.[1];
-    if (!counselingJsHref) {
-      throw new Error('Counseling HTML missing counseling JS');
-    }
-    const counselingJs = fs.readFileSync(path.join(DIST_DIR, counselingJsHref.slice(1)), 'utf-8');
-    if (!/assets\/index-[^"]+\.css/.test(counselingJs)) {
-      throw new Error('Counseling AuthGate chunk must load the Tailwind stylesheet');
-    }
-    if (/(?:from|import)"\.\/fb-(?:app|auth|firestore|storage)-/.test(counselingJs)) {
-      throw new Error('Counseling entry must not statically import Firebase chunks');
-    }
-    fs.writeFileSync(counselingBuilt, counselingHtml);
-    console.log('✅ Generated /jinro-counseling/');
+    ensureDir(counselingDir);
+    fs.writeFileSync(path.join(counselingDir, 'index.html'), CAREER_COUNSELING_REDIRECT_HTML);
+    console.log('✅ Wrote /jinro-counseling/ redirect');
 
     // Generate /links page
     console.log('🔗 Generating /links page...');
@@ -248,14 +212,18 @@ async function main() {
     if (!fs.existsSync(counselingPage)) {
       throw new Error('Failed to write /jinro-counseling/index.html');
     }
+    const counselingHtml = fs.readFileSync(counselingPage, 'utf-8');
+    if (!counselingHtml.includes('noindex') || !counselingHtml.includes("location.replace('/')")) {
+      throw new Error('/jinro-counseling/ must be a noindex home redirect');
+    }
 
     console.log('\n✨ Static site generation complete!');
     console.log(`   - ${publicResources.length} public resource pages`);
     console.log(`   - ${gatedResources.length} gated resource stubs (no body/description)`);
     console.log(`   - ${KEYWORD_PAGES.length} keyword pages`);
-    console.log(`   - /jinro-counseling/ prerendered SPA page`);
+    console.log(`   - /jinro-counseling/ noindex redirect to home`);
     console.log(`   - /links page`);
-    console.log(`   - sitemap.xml with ${publicResources.length + 2 + KEYWORD_PAGES.length + 1 + EBOOKS.length} public URLs`);
+    console.log(`   - sitemap.xml with ${publicResources.length + 1 + KEYWORD_PAGES.length + 1 + EBOOKS.length} public URLs`);
     console.log(`   - robots.txt`);
     
   } catch (error) {
@@ -264,6 +232,11 @@ async function main() {
     // Even on error, ensure basic files exist
     try {
       ensureDir(DIST_DIR);
+      const counselingDir = path.join(DIST_DIR, CAREER_COUNSELING_SLUG);
+      ensureDir(counselingDir);
+      if (!fs.existsSync(path.join(counselingDir, 'index.html'))) {
+        fs.writeFileSync(path.join(counselingDir, 'index.html'), CAREER_COUNSELING_REDIRECT_HTML);
+      }
       
       if (!fs.existsSync(path.join(DIST_DIR, 'sitemap.xml'))) {
         console.log('⚠️  Generating minimal sitemap.xml...');
@@ -282,7 +255,7 @@ async function main() {
   }
   
   if (!fs.existsSync(path.join(DIST_DIR, CAREER_COUNSELING_SLUG, 'index.html'))) {
-    console.error('❌ Missing /jinro-counseling/index.html');
+    console.error('❌ Missing /jinro-counseling/index.html redirect');
     process.exit(1);
   }
 
