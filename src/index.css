@@ -89,6 +89,11 @@ p { text-wrap: pretty; }
   display: inline-block;
 }
 
+html.hero-lightbox-open,
+html.hero-lightbox-open body {
+  overflow: hidden;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

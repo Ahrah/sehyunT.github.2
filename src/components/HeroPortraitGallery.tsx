@@ -150,6 +150,9 @@ export function HeroPortraitGallery() {
   const [index, setIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const regionRef = useRef<HTMLDivElement>(null);
+  const lightboxRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
   const pointerStart = useRef<{ x: number; y: number; id: number } | null>(null);
   const swiped = useRef(false);
 
@@ -167,15 +170,41 @@ export function HeroPortraitGallery() {
 
   useEffect(() => {
     if (!lightboxOpen) return;
+    restoreFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : regionRef.current;
+    closeButtonRef.current?.focus();
+    document.documentElement.classList.add('hero-lightbox-open');
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') setLightboxOpen(false);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setLightboxOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const root = lightboxRef.current;
+      if (!root) return;
+      const focusable = [...root.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => !el.hasAttribute('disabled') && el.tabIndex !== -1);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const current = document.activeElement;
+      if (event.shiftKey && (current === first || !root.contains(current))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (current === last || !root.contains(current))) {
+        event.preventDefault();
+        first.focus();
+      }
     };
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prev;
+      document.documentElement.classList.remove('hero-lightbox-open');
       window.removeEventListener('keydown', onKey);
+      restoreFocusRef.current?.focus();
+      restoreFocusRef.current = null;
     };
   }, [lightboxOpen]);
 
@@ -186,7 +215,7 @@ export function HeroPortraitGallery() {
     } else if (event.key === 'ArrowRight') {
       event.preventDefault();
       go(1);
-    } else if (event.key === 'Enter' || event.key === ' ') {
+    } else if ((event.key === 'Enter' || event.key === ' ') && event.target === event.currentTarget) {
       if (active.lightbox) {
         event.preventDefault();
         setLightboxOpen(true);
@@ -338,6 +367,7 @@ export function HeroPortraitGallery() {
 
       {lightboxOpen && active.lightbox && createPortal(
         <div
+          ref={lightboxRef}
           className="fixed inset-0 z-[90] flex items-center justify-center bg-brand-ink/75 p-4 sm:p-8"
           role="dialog"
           aria-modal="true"
@@ -345,6 +375,7 @@ export function HeroPortraitGallery() {
           onClick={() => setLightboxOpen(false)}
         >
           <button
+            ref={closeButtonRef}
             type="button"
             className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/95 text-brand-ink shadow-lg sm:right-6 sm:top-6"
             aria-label="확대 보기 닫기"
