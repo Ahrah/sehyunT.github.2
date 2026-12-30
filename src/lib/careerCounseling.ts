@@ -79,9 +79,19 @@ export function msUntilNextKstMidnight(nowMs: number = Date.now()): number {
   return Math.max(nextMidnight - nowMs, 0);
 }
 
-/** 신청은 시각과 관계없이 열려 있어요. 2026-11-10 00:00 KST 자동 오픈은 쓰지 않아요. */
+/**
+ * 진로 컨설팅 신청 접수 스위치.
+ * false면 홈의 '진로 컨설팅 신청'은 안내 팝업만 띄우고, /jinro-counseling/에서도 신청서를 받지 않아요.
+ * 다시 열려면 true로 바꾸세요. 2026-11-10 00:00 KST 자동 오픈은 쓰지 않아요.
+ */
+export const CAREER_COUNSELING_APPLICATIONS_OPEN = false;
+
+/** 신청 중단 안내. 홈 팝업·신청 페이지에 글자 그대로 씁니다. */
+export const CAREER_COUNSELING_CLOSED_MESSAGE =
+  "현재 문의가 많아 잠시 닫아두었습니다. 우측 상단의 '상담 신청'으로 신청부탁드립니다.";
+
 export function isCareerCounselingOpen(_nowMs: number = Date.now()): boolean {
-  return true;
+  return CAREER_COUNSELING_APPLICATIONS_OPEN;
 }
 
 export const CONSULT_TIMES = [

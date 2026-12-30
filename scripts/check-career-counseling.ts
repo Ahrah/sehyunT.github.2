@@ -49,9 +49,11 @@ const PUBLIC_PRICE_RE = /만원|60,?000\s*원|"price"\s*:/;
 
 assertNoSensitiveCopy(careerCounselingPrerenderHtml);
 assert.equal(careerCounselingPrerenderHtml.includes('경기도 성남시 수정구 창업로 43, 81호'), true);
-assert.equal(careerCounselingPrerenderHtml.includes(COST_GUIDE), true);
+assert.equal(careerCounselingPrerenderHtml.includes(COST_GUIDE), false);
 assert.equal(careerCounselingPrerenderHtml.includes('11월 10일부터 신청 가능합니다.'), false);
-assert.equal(careerCounselingPrerenderHtml.includes('class="apply"'), true);
+assert.equal(careerCounselingPrerenderHtml.includes('class="apply"'), false);
+assert.equal(careerCounselingPrerenderHtml.includes('현재 문의가 많아 잠시 닫아두었습니다.'), true);
+assert.equal(careerCounselingPrerenderHtml.includes('&#39;상담 신청&#39;으로 신청부탁드립니다.'), true);
 assert.equal(careerCounselingPrerenderHtml.includes('40분'), false);
 assert.equal(careerCounselingPrerenderHtml.includes('비수도권'), false);
 assert.equal(careerCounselingPrerenderHtml.includes('59.5'), false);
@@ -508,6 +510,13 @@ const careerCopy = fs.readFileSync(path.join(root, 'src/lib/careerCounseling.ts'
 assert.equal(careerCopy.includes('중3~고1'), false);
 assert.equal(careerCopy.includes('중1~고1'), true);
 assert.equal(careerCopy.includes('10만 원'), true);
+assert.equal(careerCopy.includes('CAREER_COUNSELING_APPLICATIONS_OPEN = false'), true);
+assert.equal(
+  careerCopy.includes("현재 문의가 많아 잠시 닫아두었습니다. 우측 상단의 '상담 신청'으로 신청부탁드립니다."),
+  true,
+);
+assert.equal(appSrc.includes('CareerCounselingClosedModal'), true);
+assert.equal(appSrc.includes('onCareerCounselingClosed'), true);
 assert.equal(appSrc.includes("['비수도권 진로 상담', '/jinro-counseling/']"), false);
 assert.equal(appSrc.includes("['진로 상담', '/jinro-counseling/']"), false);
 assert.equal(heroGallerySrc.includes("aspectRatio: '4 / 5'"), true);
@@ -518,6 +527,8 @@ assert.equal(ccPageSrc.includes("from 'motion/react'"), false);
 assert.equal(ccPageSrc.includes("from '../components/AuthModal'"), false);
 assert.equal(ccPageSrc.includes("from '../lib/firebase'"), false);
 assert.equal(ccPageSrc.includes('CareerCounselingAuthGate'), true);
+assert.equal(ccPageSrc.includes('CAREER_COUNSELING_CLOSED_MESSAGE'), true);
+assert.equal(ccPageSrc.includes('isCareerCounselingOpen'), true);
 assert.equal(ccPageSrc.includes('eligibilityConfirmed'), false);
 assert.equal(ccPageSrc.includes('59.5'), false);
 assert.equal(ccPageSrc.includes('40분'), false);

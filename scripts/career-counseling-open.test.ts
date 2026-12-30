@@ -15,10 +15,12 @@ const times = [
 ];
 
 for (const now of times) {
-  assert.equal(isCareerCounselingOpen(now), true);
+  assert.equal(isCareerCounselingOpen(now), false);
   const html = buildCareerCounselingPrerenderHtml(now);
-  assert.equal(html.includes('class="apply"'), true);
-  assert.equal(html.includes('<form'), true);
+  assert.equal(html.includes('class="apply"'), false);
+  assert.equal(html.includes('<form'), false);
+  assert.equal(html.includes('현재 문의가 많아 잠시 닫아두었습니다.'), true);
+  assert.equal(html.includes('&#39;상담 신청&#39;으로 신청부탁드립니다.'), true);
   assert.equal(html.includes('11월 10일부터 신청 가능합니다.'), false);
   assert.equal(html.includes('온라인 진로·선택과목 상담'), false);
   assert.equal(html.includes('40분'), false);
@@ -39,7 +41,9 @@ assert.equal(formatKstDateTime(new Date(beforeKstMidnight), true), '2026-10-29 2
 assert.equal(formatKstDateTime(new Date(atKstMidnight), true), '2026-10-30 00:00:00 KST');
 
 assert.equal(careerCounselingPrerenderHtml, buildCareerCounselingPrerenderHtml(0));
-assert.equal(careerCounselingPrerenderHtml.includes('class="apply"'), true);
+assert.equal(careerCounselingPrerenderHtml.includes('class="apply"'), false);
+assert.equal(careerCounselingPrerenderHtml.includes('현재 문의가 많아 잠시 닫아두었습니다.'), true);
+assert.equal(careerCounselingPrerenderHtml.includes('&#39;상담 신청&#39;으로 신청부탁드립니다.'), true);
 assert.equal(careerCounselingPrerenderHtml.includes('11월 10일부터 신청 가능합니다.'), false);
 
-console.log(`✅ career counseling form stays open (TZ=${process.env.TZ || 'unset'})`);
+console.log(`✅ career counseling applications stay closed (TZ=${process.env.TZ || 'unset'})`);

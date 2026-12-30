@@ -20,9 +20,11 @@ import {
   X,
 } from 'lucide-react';
 import { SITE, NOTO_SERIF_KR_HREF, ensureStylesheet } from './config/site';
+import { CareerCounselingClosedModal } from './components/CareerCounselingClosedModal';
 import { HomeFocusSection } from './components/HomeFocusSection';
 import { HeroPortraitGallery } from './components/HeroPortraitGallery';
 import { ProgramsSection } from './components/ProgramsSection';
+import { CAREER_COUNSELING_PATH, isCareerCounselingOpen } from './lib/careerCounseling';
 import { CART_EVENT, PREVIEW_CART_UID, readCart, safeNext, syncCartOnLogin } from './lib/cart';
 import { isTestMode } from './lib/ebooksApi';
 import { readPreviewMember } from './lib/memberPrefill';
@@ -59,10 +61,27 @@ const NAV_PILL_CLASS = 'whitespace-nowrap rounded-full px-2.5 py-1 text-sm font-
 const BOOKS_PILL_CLASS = `${NAV_PILL_CLASS} bg-brand-accent`;
 const CONSULT_PILL_CLASS = `${NAV_PILL_CLASS} bg-black ring-1 ring-inset ring-white/25`;
 
-const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpenMyPage }: { user: AuthUser | null; previewMember: boolean; cartCount: number; onOpenAuth: () => void; onOpenAdmin: () => void; onOpenMyPage: () => void }) => {
+const Navbar = ({
+  user,
+  previewMember,
+  cartCount,
+  onOpenAuth,
+  onOpenAdmin,
+  onOpenMyPage,
+  onCareerCounselingClosed,
+}: {
+  user: AuthUser | null;
+  previewMember: boolean;
+  cartCount: number;
+  onOpenAuth: () => void;
+  onOpenAdmin: () => void;
+  onOpenMyPage: () => void;
+  onCareerCounselingClosed: () => void;
+}) => {
   const [scrolled, setScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isAdmin = user?.email === ADMIN_EMAIL;
+  const careerApplyClosed = !isCareerCounselingOpen();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -102,7 +121,21 @@ const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpe
         </a>
 
         <div className="hidden items-center gap-6 xl:gap-8 lg:flex lg:max-[1279px]:gap-4">
-          {links.map(([label, href]) => <a key={href} href={href} className="whitespace-nowrap text-sm font-semibold text-black hover:text-black/70">{label}</a>)}
+          {links.map(([label, href]) => {
+            if (careerApplyClosed && href === CAREER_COUNSELING_PATH && label === '진로 컨설팅 신청') {
+              return (
+                <button
+                  key={href}
+                  type="button"
+                  onClick={onCareerCounselingClosed}
+                  className="whitespace-nowrap text-sm font-semibold text-black hover:text-black/70"
+                >
+                  {label}
+                </button>
+              );
+            }
+            return <a key={href} href={href} className="whitespace-nowrap text-sm font-semibold text-black hover:text-black/70">{label}</a>;
+          })}
           <div className="flex shrink-0 items-center gap-2">
             <a href="/ebooks/" className={BOOKS_PILL_CLASS}>{BOOKS_LABEL}</a>
             <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer" className={CONSULT_PILL_CLASS}>상담 신청</a>
@@ -145,7 +178,21 @@ const Navbar = ({ user, previewMember, cartCount, onOpenAuth, onOpenAdmin, onOpe
               <button onClick={() => setIsMenuOpen(false)} aria-label="메뉴 닫기" className="grid h-12 w-12 place-items-center rounded-full border border-white/20"><X /></button>
             </div>
             <div className="flex min-h-[80vh] flex-col justify-center gap-7">
-              {links.map(([label, href], index) => <a key={href} href={href} onClick={() => closeAnd()} className="flex items-center gap-4 text-4xl font-black tracking-[-0.05em]"><span className="text-xs text-brand-coral">0{index + 1}</span>{label}</a>)}
+              {links.map(([label, href], index) => {
+                if (careerApplyClosed && href === CAREER_COUNSELING_PATH && label === '진로 컨설팅 신청') {
+                  return (
+                    <button
+                      key={href}
+                      type="button"
+                      onClick={() => closeAnd(onCareerCounselingClosed)}
+                      className="flex items-center gap-4 text-left text-4xl font-black tracking-[-0.05em]"
+                    >
+                      <span className="text-xs text-brand-coral">0{index + 1}</span>{label}
+                    </button>
+                  );
+                }
+                return <a key={href} href={href} onClick={() => closeAnd()} className="flex items-center gap-4 text-4xl font-black tracking-[-0.05em]"><span className="text-xs text-brand-coral">0{index + 1}</span>{label}</a>;
+              })}
               <div className="flex flex-wrap items-center gap-2">
                 <a href="/ebooks/" onClick={() => closeAnd()} className={BOOKS_PILL_CLASS}>{BOOKS_LABEL}</a>
                 <a href={SITE.consultUrl} target="_blank" rel="noopener noreferrer" onClick={() => closeAnd()} className={CONSULT_PILL_CLASS}>상담 신청</a>
@@ -286,6 +333,7 @@ export default function App() {
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [legalModalType, setLegalModalType] = useState<'privacy' | 'terms' | null>(null);
+  const [careerClosedOpen, setCareerClosedOpen] = useState(false);
   // 미리보기(테스트 모드)에서만 쓰는 가짜 회원. 실제 사이트에서는 늘 false 입니다.
   const [previewMember] = useState(() => isTestMode() && readPreviewMember() != null);
   const cartUid = user?.uid ?? (previewMember ? PREVIEW_CART_UID : null);
@@ -368,10 +416,10 @@ export default function App() {
   useEffect(() => { window.scrollTo(0, 0); }, [isAdminOpen]);
 
   useEffect(() => {
-    const locked = isAuthModalOpen || isMyPageOpen || (isAdminOpen && user?.email === ADMIN_EMAIL) || legalModalType;
+    const locked = isAuthModalOpen || isMyPageOpen || (isAdminOpen && user?.email === ADMIN_EMAIL) || legalModalType || careerClosedOpen;
     document.body.style.overflow = locked ? 'hidden' : 'auto';
     return () => { document.body.style.overflow = 'auto'; };
-  }, [isAuthModalOpen, isMyPageOpen, isAdminOpen, user, legalModalType]);
+  }, [isAuthModalOpen, isMyPageOpen, isAdminOpen, user, legalModalType, careerClosedOpen]);
 
   const reveal = reduceMotion ? {} : { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.2 }, transition: { duration: 0.65 } };
 
@@ -383,8 +431,9 @@ export default function App() {
         <AnimatePresence>{isAdminOpen && user?.email === ADMIN_EMAIL && <AdminDashboard onBack={() => setIsAdminOpen(false)} />}</AnimatePresence>
         {legalModalType && <LegalModal isOpen type={legalModalType} onClose={() => setLegalModalType(null)} />}
       </Suspense>
+      <CareerCounselingClosedModal isOpen={careerClosedOpen} onClose={() => setCareerClosedOpen(false)} />
 
-      <Navbar user={user} previewMember={previewMember} cartCount={cartCount} onOpenAuth={() => setIsAuthModalOpen(true)} onOpenAdmin={() => setIsAdminOpen(true)} onOpenMyPage={() => setIsMyPageOpen(true)} />
+      <Navbar user={user} previewMember={previewMember} cartCount={cartCount} onOpenAuth={() => setIsAuthModalOpen(true)} onOpenAdmin={() => setIsAdminOpen(true)} onOpenMyPage={() => setIsMyPageOpen(true)} onCareerCounselingClosed={() => setCareerClosedOpen(true)} />
 
       <main className="home-width-scope">
         <section ref={heroRef} className="hero-stage relative overflow-hidden px-6 pb-24 pt-32 sm:px-8 sm:pb-32 sm:pt-40 lg:min-h-[92vh] lg:px-12 lg:pb-20">

@@ -12,6 +12,7 @@ import {
   APPLY_INTRO,
   APPLY_SUCCESS_BODY,
   BIZ_INFO,
+  CAREER_COUNSELING_CLOSED_MESSAGE,
   CONSULT_DATE_MAX,
   CONSULT_TIMES,
   COST_GUIDE,
@@ -34,6 +35,7 @@ import {
   consultDateMin,
   consultSlotHint,
   formatPhone,
+  isCareerCounselingOpen,
   msUntilNextKstMidnight,
   toCareerCounselingRecord,
   validateCareerCounselingForm,
@@ -74,6 +76,7 @@ export const CareerCounselingPage = () => {
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const pendingApply = useRef(false);
+  const applicationsOpen = isCareerCounselingOpen();
 
   useEffect(() => {
     if (!document.querySelector('link[href*="pretendard"]')) {
@@ -143,6 +146,10 @@ export const CareerCounselingPage = () => {
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (!isCareerCounselingOpen()) {
+      setError(CAREER_COUNSELING_CLOSED_MESSAGE);
+      return;
+    }
     if (!user) {
       pendingApply.current = true;
       void ensureCareerAuth();
@@ -275,9 +282,13 @@ export const CareerCounselingPage = () => {
         <div className="wrap">
           <p className="eyebrow">APPLY</p>
           <h2>신청하기</h2>
-          <p>{APPLY_INTRO} {COST_GUIDE}</p>
+          {applicationsOpen ? <p>{APPLY_INTRO} {COST_GUIDE}</p> : null}
 
-          {submitted ? (
+          {!applicationsOpen ? (
+            <div className="form-success" role="status">
+              <p>{CAREER_COUNSELING_CLOSED_MESSAGE}</p>
+            </div>
+          ) : submitted ? (
             <div className="form-success" role="status">
               <h3>신청이 접수되었어요</h3>
               <p>{APPLY_SUCCESS_BODY}</p>

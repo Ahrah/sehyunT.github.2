@@ -7,6 +7,7 @@
 import { PRETENDARD_HEAD, SITE } from '../src/config/site';
 import {
   APPLY_INTRO,
+  CAREER_COUNSELING_CLOSED_MESSAGE,
   COST_GUIDE,
   ELIGIBILITY_NOTE,
   FAQS,
@@ -100,9 +101,13 @@ const APPLY_FORM_HTML = `<form class="apply" id="신청서">
     </form>`;
 
 export function buildCareerCounselingPrerenderHtml(nowMs: number = Date.now()): string {
-  if (!isCareerCounselingOpen(nowMs)) {
-    throw new Error('진로 컨설팅 신청은 항상 열려 있어야 해요.');
-  }
+  const applicationsOpen = isCareerCounselingOpen(nowMs);
+  const applySection = applicationsOpen
+    ? `<p>${escapeHtml(APPLY_INTRO)} ${escapeHtml(COST_GUIDE)}</p>
+    ${APPLY_FORM_HTML}`
+    : `<div class="form-success" role="status">
+      <p>${escapeHtml(CAREER_COUNSELING_CLOSED_MESSAGE)}</p>
+    </div>`;
 
   return `
 <div class="cc-page">
@@ -147,8 +152,7 @@ export function buildCareerCounselingPrerenderHtml(nowMs: number = Date.now()): 
   <section class="alt" id="자격"><div class="wrap">
     <p class="eyebrow">APPLY</p>
     <h2>신청하기</h2>
-    <p>${escapeHtml(APPLY_INTRO)} ${escapeHtml(COST_GUIDE)}</p>
-    ${APPLY_FORM_HTML}
+    ${applySection}
   </div></section>
   <section id="faq"><div class="wrap">
     <p class="eyebrow">FAQ</p>
