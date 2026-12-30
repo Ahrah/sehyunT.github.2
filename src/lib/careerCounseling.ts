@@ -8,7 +8,7 @@ export const CAREER_COUNSELING_COLLECTION = 'careerCounselingApplications';
 export const CAREER_COUNSELING_PRODUCT = '진로 컨설팅';
 /** Stored on the signed-in application record (owner/admin only). Not shown as a raw number on public pages. */
 export const CAREER_COUNSELING_PRICE = 100000;
-export const COST_GUIDE = '비용은 1회 1시간 10만 원이에요.';
+export const COST_GUIDE = '비용은 1회 1시간에 10만 원입니다.';
 export const RESOURCES_HREF = '/#resources';
 
 /** 입금 기한이 상담 이틀 전이라, 신청일(한국 시간) 기준 3일 뒤부터 고를 수 있어요. */
@@ -81,14 +81,17 @@ export function msUntilNextKstMidnight(nowMs: number = Date.now()): number {
 
 /**
  * 진로 컨설팅 신청 접수 스위치.
- * false면 홈의 '진로 컨설팅 신청'은 안내 팝업만 띄우고, /jinro-counseling/에서도 신청서를 받지 않아요.
- * 다시 열려면 true로 바꾸세요. 2026-11-10 00:00 KST 자동 오픈은 쓰지 않아요.
+ * false면 홈의 '진로 컨설팅 신청'은 안내 팝업만 띄우고, /jinro-counseling/에서도 Tally 신청 링크를 열지 않아요.
+ * 다시 열려면 true로 바꾸세요. 신청은 SITE.consultUrl(Tally)로 연결됩니다.
  */
 export const CAREER_COUNSELING_APPLICATIONS_OPEN = false;
 
 /** 신청 중단 안내. 홈 팝업·신청 페이지에 글자 그대로 씁니다. */
 export const CAREER_COUNSELING_CLOSED_MESSAGE =
   "현재 문의가 많아 잠시 닫아두었습니다. 우측 상단의 '상담 신청'으로 신청부탁드립니다.";
+
+/** 신청 버튼이 여는 주소. 홈 우측 상단 '상담 신청'과 같습니다. */
+export const CAREER_COUNSELING_APPLY_URL = SITE.consultUrl;
 
 export function isCareerCounselingOpen(_nowMs: number = Date.now()): boolean {
   return CAREER_COUNSELING_APPLICATIONS_OPEN;
@@ -140,108 +143,111 @@ export const BIZ_INFO = {
 export const PAGE_META = {
   title: '진로 컨설팅 (중1~고1 온라인) | 입시는세연쌤',
   description:
-    '중1~고1 진로 컨설팅. 학생이 오래 붙잡는 질문과 관심 주제를 살펴 학교 선택, 과목 선택, 탐구 주제까지 방향을 정해요. 온라인 1시간, 전국 어디서나 신청할 수 있어요.',
+    '중1~고1 학생과 관심 분야를 살펴보고 학교, 과목, 탐구 주제를 함께 정합니다. 온라인으로 1시간 상담하며 전국 어디서든 신청하실 수 있습니다.',
   canonical: `${SITE.domain}${CAREER_COUNSELING_PATH}`,
 };
 
 export const ELIGIBILITY_NOTE = {
   label: '대상',
-  text: '중1~고1 학생이라면 사는 지역과 상관없이 신청할 수 있어요',
+  text: '중1~고1 학생은 사는 지역과 상관없이 신청할 수 있습니다.',
 } as const;
 
 export const HERO_COPY = {
   tag: '중1~고1 · 전국 온라인',
-  titleBefore: '좋아하는 분야를 오래 탐구할 질문으로',
+  titleBefore: '관심 분야와 진로를 함께 살펴봅니다',
   titleEm: '진로 컨설팅',
-  lead: '중1~고1이면 사는 곳과 상관없이 신청할 수 있어요. 온라인으로 1시간, 10만 원이에요.',
-  chips: ['온라인 1회 1시간', '10만 원', '진행 2일 전까지 입금'],
+  lead: '중1~고1 학생은 사는 곳과 상관없이 신청할 수 있습니다. 온라인으로 1시간 상담하며, 비용은 10만 원입니다.',
+  chips: ['온라인 1회 1시간', '10만 원', '상담 2일 전까지 입금'],
 } as const;
 
 export const WHY_COPY = {
-  title: '좋아하는 분야를 오래 탐구할 질문으로',
+  title: '관심 분야와 진로를 함께 살펴봅니다',
   paragraphs: [
-    '적성검사 결과만 보고 진로를 정하지는 않아요. 학생이 오래 붙잡고 있는 질문이 뭔지, 어떤 주제를 읽고 싶어 하는지, 자료를 어떻게 다루고 어떤 태도로 공부하는지를 같이 봐요. 그걸 바탕으로 관심 분야를 좁히고, 학교 선택과 과목 선택, 탐구 주제까지 바로 해 볼 수 있는 방향을 정해요.',
-    '좋아하는 건 있는데 뭐부터 해야 할지 모르겠다는 학생, 진로가 자주 바뀌는 학생에게 잘 맞아요.',
+    '적성검사 결과만 보고 진로를 정하지는 않습니다. 학생이 계속 궁금해하는 질문, 읽고 싶어 하는 글, 자료를 다루는 방법과 공부하는 태도를 함께 살펴봅니다. 이를 토대로 관심 분야를 좁히고 학교, 과목, 탐구 주제를 함께 정합니다.',
+    '좋아하는 분야는 있지만 무엇부터 해야 할지 모르는 학생, 희망 진로가 자주 바뀌는 학생과 상담합니다.',
   ],
 } as const;
 
 export const PROGRAM_INTRO = {
-  title: '1시간 동안 보는 것',
-  text: '관심사와 공부 성향을 먼저 파악해요. 그다음 탐구 질문을 넓히고 깊게 할 방향을 제안하고, 독서나 자료조사, 탐구 계획을 같이 세워요. 고등학교를 고를 기준도 함께 정리해요.',
+  title: '1시간 상담 내용',
+  text: '학생의 관심 분야와 공부 방법을 먼저 물어봅니다. 그다음 탐구할 질문을 제안하고, 읽을 책과 조사할 자료를 정하면서 탐구 계획을 함께 세웁니다. 고등학교를 고를 때 살펴볼 기준도 정리합니다.',
 } as const;
 
 export const SCHEDULE_TITLE = '신청부터 상담까지';
 
-export const APPLY_INTRO = '아래 항목을 신청서에 적어 주시면, 문자로 일정을 조율해요.';
+export const APPLY_INTRO = '신청서를 작성해 주시면 제가 문자로 연락드려 상담 일정을 정하겠습니다.';
 
 export const APPLY_SUCCESS_BODY =
-  '문자로 일정을 조율해 드릴게요. 진행 2일 전까지 학생 이름으로 입금해 주셔야 예약이 확정돼요. 입금 계좌는 문자로 따로 안내드려요.';
+  '제가 문자로 연락드려 상담 일정을 정하고 입금 계좌를 알려 드리겠습니다. 상담 2일 전까지 학생 이름으로 입금해 주시면 예약이 확정됩니다.';
 
 export const SUBMIT_LABEL = '진로 컨설팅 신청하기';
 
 export const SCHOOL_PLACEHOLDER = '예: ○○중학교, ○○고등학교';
-export const QUESTION_PLACEHOLDER = '진로나 공부에서 고민되는 점을 편하게 적어 주세요';
+export const QUESTION_PLACEHOLDER = '진로나 공부에 관해 상담하고 싶은 내용을 적어 주세요.';
 export function consultSlotHint(nowMs: number = Date.now()): string {
   const min = consultDateMin(nowMs);
-  return `고르실 수 있는 상담 날짜는 ${min}부터 ${CONSULT_DATE_MAX}까지예요. 신청일(한국 시간) 기준 3일 뒤부터이고, 입금 기한이 상담 이틀 전이라 그보다 빠른 날은 받을 수 없어요. 시작 시간은 오후 3시부터 밤 10시까지예요. 문자로 일정을 조율한 뒤, 진행 2일 전까지 학생 이름으로 입금해 주셔야 예약이 확정돼요.`;
+  return `${min}부터 ${CONSULT_DATE_MAX}까지 상담 날짜를 고르실 수 있습니다. 상담 이틀 전까지 입금하셔야 하므로 신청일(한국 시간)로부터 3일 뒤의 날짜부터 선택할 수 있습니다. 시작 시간은 오후 3시부터 밤 10시까지입니다. 문자로 일정을 정한 뒤, 상담 2일 전까지 학생 이름으로 입금해 주시면 예약이 확정됩니다.`;
 }
 
 export const PROGRAM_STEPS = [
   {
     n: 'STEP 1',
     title: '신청서',
-    items: ['로그인한 뒤 학년, 재학 학교, 희망 진로, 편한 일정 세 가지를 적어 주세요.'],
+    items: [
+      '신청서에서 관심 분야를 진로 설계로 고르고, 학생 이름·연락처·학년/학교를 적어 주세요.',
+      '희망 진로는 추가 문의 칸에 적습니다. 일정은 문자로 정합니다.',
+    ],
     main: false,
   },
   {
     n: 'STEP 2',
     title: '일정 확정과 입금',
     items: [
-      '문자로 일정을 맞춘 다음 입금 안내를 보내 드려요.',
-      '진행 2일 전까지 학생 이름으로 입금해 주셔야 예약이 확정돼요.',
-      '입금 계좌는 문자로 따로 안내드려요.',
+      '문자로 일정을 정한 다음 입금 안내를 보내 드립니다.',
+      '상담 2일 전까지 학생 이름으로 입금해 주시면 예약이 확정됩니다.',
+      '입금 계좌는 문자로 따로 알려 드립니다.',
     ],
     main: true,
   },
   {
     n: 'STEP 3',
     title: '온라인 1시간',
-    items: ['정해진 시간에 온라인으로 만나요.'],
+    items: ['정한 시간에 온라인으로 상담합니다.'],
     main: false,
   },
 ] as const;
 
 export const SCHEDULE_CARDS = [
   { h: '대상', big: '중1~고1', p: '전국 어디서나', red: false },
-  { h: '진행', big: '온라인 1시간', p: '문자로 일정 조율', red: false },
-  { h: '비용', big: '10만 원', p: '진행 2일 전까지 입금', red: true },
-  { h: '입금자명', big: '학생 이름', p: '입금 계좌는 문자로 따로 안내드려요', red: false },
+  { h: '진행', big: '온라인 1시간', p: '문자로 일정 정하기', red: false },
+  { h: '비용', big: '10만 원', p: '상담 2일 전까지 입금', red: true },
+  { h: '입금자명', big: '학생 이름', p: '입금 계좌는 문자로 따로 알려 드립니다', red: false },
 ] as const;
 
 export const REFUND_ITEMS = [
-  '진행 2일 전까지 취소하시면 전액 환불해 드려요.',
-  '진행 1일 전부터 당일까지 취소하시면 환불하지 않아요.',
+  '상담 2일 전까지 취소하시면 전액 환불해 드립니다.',
+  '상담 전날과 당일에 취소하시면 환불해 드리지 않습니다.',
 ] as const;
 
 export const PAY_GUIDE =
-  '신청서를 내시면 문자로 일정을 조율해요. 진행 2일 전까지 학생 이름으로 입금해 주셔야 예약이 확정돼요. 입금 계좌는 문자로 따로 안내드려요.';
+  '신청서를 보내 주시면 문자로 상담 일정을 정하겠습니다. 입금 계좌도 문자로 따로 알려 드립니다. 상담 2일 전까지 학생 이름으로 입금해 주시면 예약이 확정됩니다.';
 
 export const FAQS: { q: string; a: string }[] = [
   {
     q: '결제는 언제 하나요?',
-    a: '일정이 정해지면 문자로 입금 안내를 보내 드려요. 진행 2일 전까지 입금해 주셔야 예약이 확정돼요.',
+    a: '일정이 정해지면 문자로 입금 계좌를 알려 드립니다. 상담 2일 전까지 입금해 주시면 예약이 확정됩니다.',
   },
   {
     q: '환불은 어떻게 되나요?',
-    a: '진행 2일 전까지 취소하시면 전액 환불해 드려요. 진행 1일 전부터 당일까지 취소하시면 환불하지 않아요.',
+    a: '상담 2일 전까지 취소하시면 전액 환불해 드립니다. 상담 전날과 당일에 취소하시면 환불해 드리지 않습니다.',
   },
   {
     q: '서울·경기에 살아도 신청할 수 있나요?',
-    a: '네. 온라인이라 지역 제한이 없어요.',
+    a: '네, 신청하실 수 있습니다. 온라인으로 상담하므로 지역에 따른 제한이 없습니다.',
   },
   {
     q: '희망 진로가 아직 없어요.',
-    a: '괜찮아요. 신청서에는 고민 중인 후보를 적어 주세요. 상담에서는 학생이 오래 붙잡는 질문부터 같이 찾아볼게요.',
+    a: '신청서의 추가 문의 칸에 지금 고민 중인 진로를 적어 주세요. 상담할 때 학생이 어떤 분야를 궁금해하는지부터 함께 살펴보겠습니다.',
   },
 ];
 

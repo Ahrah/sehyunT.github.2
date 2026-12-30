@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import {
   applyCareerCounselingSpaShell,
   assertNoSensitiveCopy,
+  buildCareerCounselingPrerenderHtml,
   CAREER_COUNSELING_CANONICAL,
   CAREER_COUNSELING_TITLE,
   careerCounselingPrerenderHtml,
@@ -52,6 +53,7 @@ assert.equal(careerCounselingPrerenderHtml.includes('경기도 성남시 수정�
 assert.equal(careerCounselingPrerenderHtml.includes(COST_GUIDE), false);
 assert.equal(careerCounselingPrerenderHtml.includes('11월 10일부터 신청 가능합니다.'), false);
 assert.equal(careerCounselingPrerenderHtml.includes('class="apply"'), false);
+assert.equal(careerCounselingPrerenderHtml.includes('class="apply-cta"'), false);
 assert.equal(careerCounselingPrerenderHtml.includes('현재 문의가 많아 잠시 닫아두었습니다.'), true);
 assert.equal(careerCounselingPrerenderHtml.includes('&#39;상담 신청&#39;으로 신청부탁드립니다.'), true);
 assert.equal(careerCounselingPrerenderHtml.includes('40분'), false);
@@ -59,6 +61,14 @@ assert.equal(careerCounselingPrerenderHtml.includes('비수도권'), false);
 assert.equal(careerCounselingPrerenderHtml.includes('59.5'), false);
 assert.equal(careerCounselingPrerenderHtml.includes('23:00'), false);
 assert.equal(careerCounselingPrerenderHtml.includes('진로 컨설팅'), true);
+assert.equal(careerCounselingPrerenderHtml.includes('관심 분야와 진로를 함께 살펴봅니다'), true);
+assert.equal(careerCounselingPrerenderHtml.includes('1시간 상담 내용'), true);
+assert.equal(careerCounselingPrerenderHtml.includes('문자로 일정 정하기'), true);
+assert.equal(careerCounselingPrerenderHtml.includes('좋아하는 분야를 오래 탐구할 질문으로'), false);
+assert.equal(careerCounselingPrerenderHtml.includes('>WHY<'), false);
+assert.equal(careerCounselingPrerenderHtml.includes('>PROGRAM<'), false);
+assert.equal(careerCounselingPrerenderHtml.includes('>SCHEDULE<'), false);
+assert.equal(careerCounselingPrerenderHtml.includes('>FAQ<'), false);
 assert.equal(PUBLIC_PRICE_RE.test(careerCounselingPrerenderHtml), false);
 assert.equal(/농협|국민은행|우리은행|신한은행|\d{2,3}-\d{2}-\d{6}/.test(careerCounselingPrerenderHtml), false);
 
@@ -79,8 +89,9 @@ assert.equal(applied.includes('진로 컨설팅'), true);
 assert.equal(applied.includes('온라인 진로·선택과목 상담'), false);
 assert.equal(applied.includes('<div>home</div>'), false);
 assert.equal(PUBLIC_PRICE_RE.test(applied), false);
-assert.equal(applied.includes('top-auth'), true);
-assert.equal(applied.includes('로그인'), true);
+assert.equal(applied.includes('top-auth'), false);
+assert.equal(applied.includes('로그인하고 신청하기'), false);
+assert.equal(applied.includes('중1~고1 학생과 관심 분야를 살펴보고'), true);
 
 const withHeroPreload = applyCareerCounselingSpaShell(shell.replace(
   '</head>',
@@ -352,7 +363,8 @@ assert.equal(counselingHtmlSrc.includes('counseling-main.tsx'), true);
 assert.equal(counselingHtmlSrc.includes('pretendard-dynamic-subset.min.css'), true);
 assert.equal(counselingHtmlSrc.includes('진로 컨설팅 (중1~고1 온라인) | 입시는세연쌤'), true);
 assert.equal(counselingHtmlSrc.includes('중3~고1'), false);
-assert.equal(counselingHtmlSrc.includes('중1~고1 진로 컨설팅.'), true);
+assert.equal(counselingHtmlSrc.includes('중1~고1 학생과 관심 분야를 살펴보고'), true);
+assert.equal(counselingHtmlSrc.includes('중1~고1 진로 컨설팅.'), false);
 assert.equal(counselingHtmlSrc.includes('"name":"진로 컨설팅"'), true);
 assert.equal(counselingHtmlSrc.includes('온라인 진로·선택과목 상담'), false);
 assert.equal(counselingHtmlSrc.includes('40분'), false);
@@ -367,6 +379,9 @@ assert.equal(counselingMain.includes('createRoot'), true);
 const authGateSrc = fs.readFileSync(path.join(root, 'src/pages/CareerCounselingAuthGate.tsx'), 'utf-8');
 assert.equal(authGateSrc.includes("from '../components/AuthModal'"), true);
 assert.equal(authGateSrc.includes("import '../index.css'"), true);
+assert.equal(fs.existsSync(path.join(root, 'src/components/AuthModal.tsx')), true);
+assert.equal(fs.existsSync(path.join(root, 'src/components/AdminDashboard.tsx')), true);
+assert.equal(fs.existsSync(path.join(root, 'src/lib/careerCounselingSession.ts')), true);
 
 const mainSrc = fs.readFileSync(path.join(root, 'src/main.tsx'), 'utf-8');
 assert.equal(mainSrc.includes('CareerCounselingPage'), false);
@@ -510,11 +525,16 @@ const careerCopy = fs.readFileSync(path.join(root, 'src/lib/careerCounseling.ts'
 assert.equal(careerCopy.includes('중3~고1'), false);
 assert.equal(careerCopy.includes('중1~고1'), true);
 assert.equal(careerCopy.includes('10만 원'), true);
+assert.equal(careerCopy.includes('비용은 1회 1시간에 10만 원입니다.'), true);
 assert.equal(careerCopy.includes('CAREER_COUNSELING_APPLICATIONS_OPEN = false'), true);
+assert.equal(careerCopy.includes('CAREER_COUNSELING_APPLY_URL = SITE.consultUrl'), true);
 assert.equal(
   careerCopy.includes("현재 문의가 많아 잠시 닫아두었습니다. 우측 상단의 '상담 신청'으로 신청부탁드립니다."),
   true,
 );
+assert.equal(careerCopy.includes('관심 분야를 진로 설계로 고르고'), true);
+assert.equal(careerCopy.includes('희망 진로는 추가 문의 칸에 적습니다'), true);
+assert.equal(careerCopy.includes('로그인한 뒤'), false);
 assert.equal(appSrc.includes('CareerCounselingClosedModal'), true);
 assert.equal(appSrc.includes('onCareerCounselingClosed'), true);
 assert.equal(appSrc.includes("['비수도권 진로 상담', '/jinro-counseling/']"), false);
@@ -522,16 +542,31 @@ assert.equal(appSrc.includes("['진로 상담', '/jinro-counseling/']"), false);
 assert.equal(heroGallerySrc.includes("aspectRatio: '4 / 5'"), true);
 assert.equal(heroGallerySrc.includes('aspect-[4/5]'), true);
 
+const siteConsult = fs.readFileSync(path.join(root, 'src/config/site.ts'), 'utf-8');
+assert.equal(siteConsult.includes("consultUrl: 'https://tally.so/r/KYrWDz'"), true);
+
 const ccPageSrc = fs.readFileSync(path.join(root, 'src/pages/CareerCounselingPage.tsx'), 'utf-8');
 assert.equal(ccPageSrc.includes("from 'motion/react'"), false);
 assert.equal(ccPageSrc.includes("from '../components/AuthModal'"), false);
 assert.equal(ccPageSrc.includes("from '../lib/firebase'"), false);
-assert.equal(ccPageSrc.includes('CareerCounselingAuthGate'), true);
+assert.equal(ccPageSrc.includes('CareerCounselingAuthGate'), false);
 assert.equal(ccPageSrc.includes('CAREER_COUNSELING_CLOSED_MESSAGE'), true);
+assert.equal(ccPageSrc.includes('CAREER_COUNSELING_APPLY_URL'), true);
 assert.equal(ccPageSrc.includes('isCareerCounselingOpen'), true);
+assert.equal(ccPageSrc.includes('<form'), false);
+assert.equal(ccPageSrc.includes('로그인하고 신청하기'), false);
 assert.equal(ccPageSrc.includes('eligibilityConfirmed'), false);
 assert.equal(ccPageSrc.includes('59.5'), false);
 assert.equal(ccPageSrc.includes('40분'), false);
+assert.equal(ccPageSrc.includes('eyebrow'), false);
+
+const openPrerender = buildCareerCounselingPrerenderHtml(0, true);
+assert.equal(openPrerender.includes('class="apply-cta"'), true);
+assert.equal(openPrerender.includes('https://tally.so/r/KYrWDz'), true);
+assert.equal(openPrerender.includes(COST_GUIDE), true);
+assert.equal(openPrerender.includes('<form'), false);
+assert.equal(openPrerender.includes('로그인하고 신청하기'), false);
+assert.equal(openPrerender.includes('현재 문의가 많아 잠시 닫아두었습니다.'), false);
 
 const deployYml = fs.readFileSync(path.join(root, '.github/workflows/deploy.yml'), 'utf-8');
 assert.equal(deployYml.includes("cron: '17 18 * * *'"), true);

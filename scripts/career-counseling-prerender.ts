@@ -7,6 +7,7 @@
 import { PRETENDARD_HEAD, SITE } from '../src/config/site';
 import {
   APPLY_INTRO,
+  CAREER_COUNSELING_APPLY_URL,
   CAREER_COUNSELING_CLOSED_MESSAGE,
   COST_GUIDE,
   ELIGIBILITY_NOTE,
@@ -19,6 +20,7 @@ import {
   REFUND_ITEMS,
   SCHEDULE_CARDS,
   SCHEDULE_TITLE,
+  SUBMIT_LABEL,
   WHY_COPY,
   CAREER_COUNSELING_PRODUCT,
   isCareerCounselingOpen,
@@ -87,24 +89,24 @@ function faqHtml(): string {
   )).join('');
 }
 
-const APPLY_FORM_HTML = `<form class="apply" id="신청서">
-      <p class="f full pay-guide">${escapeHtml(PAY_GUIDE)}</p>
-      <div class="f full refund"><b>환불 안내</b>
+const APPLY_CTA_HTML = `<div class="apply-cta" id="신청서">
+      <p class="pay-guide">${escapeHtml(PAY_GUIDE)}</p>
+      <div class="refund"><b>환불 안내</b>
         <ul>
           ${REFUND_ITEMS.map((item) => `<li>${escapeHtml(item)}</li>`).join('\n          ')}
         </ul>
       </div>
-      <div class="f full">
-        <button class="btn" type="button">로그인하고 신청하기</button>
-        <p class="btn-note">${escapeHtml(COST_GUIDE)}</p>
-      </div>
-    </form>`;
+      <a class="btn" href="${escapeHtml(CAREER_COUNSELING_APPLY_URL)}" target="_blank" rel="noopener noreferrer">${escapeHtml(SUBMIT_LABEL)}</a>
+      <p class="btn-note">${escapeHtml(COST_GUIDE)}</p>
+    </div>`;
 
-export function buildCareerCounselingPrerenderHtml(nowMs: number = Date.now()): string {
-  const applicationsOpen = isCareerCounselingOpen(nowMs);
+export function buildCareerCounselingPrerenderHtml(
+  nowMs: number = Date.now(),
+  applicationsOpen: boolean = isCareerCounselingOpen(nowMs),
+): string {
   const applySection = applicationsOpen
     ? `<p>${escapeHtml(APPLY_INTRO)} ${escapeHtml(COST_GUIDE)}</p>
-    ${APPLY_FORM_HTML}`
+    ${APPLY_CTA_HTML}`
     : `<div class="form-success" role="status">
       <p>${escapeHtml(CAREER_COUNSELING_CLOSED_MESSAGE)}</p>
     </div>`;
@@ -119,7 +121,6 @@ export function buildCareerCounselingPrerenderHtml(nowMs: number = Date.now()): 
     </a>
     <div class="top-actions">
       <a class="top-call" href="${SITE.phoneHref}">${SITE.phone}</a>
-      <button type="button" class="top-auth">로그인</button>
     </div>
   </div></header>
   <div class="hero"><div class="wrap">
@@ -130,12 +131,10 @@ export function buildCareerCounselingPrerenderHtml(nowMs: number = Date.now()): 
     <p class="slogan">DESIGN YOUR SUCCESS.</p>
   </div></div>
   <section class="alt"><div class="wrap">
-    <p class="eyebrow">WHY</p>
     <h2>${escapeHtml(WHY_COPY.title)}</h2>
     ${WHY_COPY.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('\n    ')}
   </div></section>
   <section id="구성"><div class="wrap">
-    <p class="eyebrow">PROGRAM</p>
     <h2>${escapeHtml(PROGRAM_INTRO.title)}</h2>
     <p>${escapeHtml(PROGRAM_INTRO.text)}</p>
     <div class="steps">
@@ -143,19 +142,16 @@ export function buildCareerCounselingPrerenderHtml(nowMs: number = Date.now()): 
     </div>
   </div></section>
   <section class="gb" id="일정"><div class="wrap">
-    <p class="eyebrow">SCHEDULE</p>
     <h2>${escapeHtml(SCHEDULE_TITLE)}</h2>
     <div class="info">
       ${scheduleHtml()}
     </div>
   </div></section>
   <section class="alt" id="자격"><div class="wrap">
-    <p class="eyebrow">APPLY</p>
     <h2>신청하기</h2>
     ${applySection}
   </div></section>
   <section id="faq"><div class="wrap">
-    <p class="eyebrow">FAQ</p>
     <h2>자주 묻는 질문</h2>
     <div class="faq">
       ${faqHtml()}

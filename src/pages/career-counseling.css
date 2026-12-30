@@ -382,6 +382,7 @@
 
 .cc-page .btn {
   display: block;
+  box-sizing: border-box;
   text-align: center;
   background: var(--cc-red);
   color: #fff;
@@ -392,6 +393,7 @@
   border: 0;
   cursor: pointer;
   width: 100%;
+  max-width: 100%;
   font-family: inherit;
 }
 
@@ -411,14 +413,26 @@
   margin-top: 10px;
 }
 
-.cc-page form.apply {
+.cc-page form.apply,
+.cc-page .apply-cta {
   background: #fff;
   border: 1px solid var(--cc-line);
   padding: 28px;
   margin-top: 28px;
+}
+
+.cc-page form.apply {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px 20px;
+}
+
+.cc-page .apply-cta .pay-guide {
+  margin: 0 0 16px;
+}
+
+.cc-page .apply-cta .refund {
+  margin: 0 0 22px;
 }
 
 .cc-page .f {
@@ -694,6 +708,10 @@
 
   .cc-page form.apply {
     grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .cc-page .apply-cta {
     padding: 20px;
   }
 

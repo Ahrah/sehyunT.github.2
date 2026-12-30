@@ -216,8 +216,12 @@ async function main() {
       throw new Error('Counseling HTML missing counseling JS');
     }
     const counselingJs = fs.readFileSync(path.join(DIST_DIR, counselingJsHref.slice(1)), 'utf-8');
-    if (!/assets\/index-[^"]+\.css/.test(counselingJs)) {
-      throw new Error('Counseling AuthGate chunk must load the Tailwind stylesheet');
+    // 신청서는 Tally로 연결되므로 AuthGate·Tailwind(main index.css)를 이 페이지에서 불러오지 않습니다.
+    if (/assets\/index-[^"]+\.css/.test(counselingJs)) {
+      throw new Error('Counseling page must not load the home Tailwind stylesheet');
+    }
+    if (!/href="\/assets\/counseling-[^"]+\.css"/.test(counselingHtml) && !/counseling-[^"]+\.css/.test(counselingHtml)) {
+      throw new Error('Counseling HTML must include the counseling stylesheet');
     }
     if (/(?:from|import)"\.\/fb-(?:app|auth|firestore|storage)-/.test(counselingJs)) {
       throw new Error('Counseling entry must not statically import Firebase chunks');
