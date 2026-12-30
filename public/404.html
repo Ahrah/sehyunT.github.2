@@ -11,6 +11,11 @@
         var match = window.location.pathname.match(/^\/resources\/([a-zA-Z0-9_-]+)(?:\.html)?\/?$/);
         if (match) window.location.replace('/?read=' + encodeURIComponent(match[1]) + '#resources');
       })();
+      // Retired /jinro-counseling route (with or without trailing slash).
+      (function () {
+        var path = window.location.pathname.replace(/\/+$/, '') || '/';
+        if (path === '/jinro-counseling') window.location.replace('/');
+      })();
       // SPA redirect for GitHub Pages
       var l = window.location;
       if (l.search[1] === '/' ) {

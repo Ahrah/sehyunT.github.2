@@ -3,17 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  applyCareerCounselingSpaShell,
-  assertNoSensitiveCopy,
-  CAREER_COUNSELING_CANONICAL,
-  CAREER_COUNSELING_TITLE,
-  careerCounselingPrerenderHtml,
-} from './career-counseling-prerender';
-import {
   COST_GUIDE_PLAIN,
   JASOSEO_COST_PLAIN,
+  KEYWORD_LINKS,
   KEYWORD_PAGES,
   keywordPageHtml,
+  linksPageHtml,
   resourcePageHtml,
 } from './seo-pages';
 import {
@@ -41,68 +36,20 @@ import {
   isFormSubmitAliasReady,
   notifyCareerCounselingApplication,
 } from '../src/lib/careerCounselingNotify';
+import { CAREER_COUNSELING_SLUG } from '../src/lib/careerCounselingPath';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rules = fs.readFileSync(path.join(__dirname, '../firestore.rules'), 'utf-8');
 
 const PUBLIC_PRICE_RE = /만원|60,?000\s*원|"price"\s*:/;
+const JINRO_HREF_RE = /href=["']\/jinro-counseling\/?["']/;
 
-assertNoSensitiveCopy(careerCounselingPrerenderHtml);
-assert.equal(careerCounselingPrerenderHtml.includes('경기도 성남시 수정구 창업로 43, 81호'), true);
-assert.equal(careerCounselingPrerenderHtml.includes(COST_GUIDE), true);
-assert.equal(careerCounselingPrerenderHtml.includes('11월 10일부터 신청 가능합니다.'), false);
-assert.equal(careerCounselingPrerenderHtml.includes('class="apply"'), true);
-assert.equal(careerCounselingPrerenderHtml.includes('40분'), false);
-assert.equal(careerCounselingPrerenderHtml.includes('비수도권'), false);
-assert.equal(careerCounselingPrerenderHtml.includes('59.5'), false);
-assert.equal(careerCounselingPrerenderHtml.includes('23:00'), false);
-assert.equal(careerCounselingPrerenderHtml.includes('진로 컨설팅'), true);
-assert.equal(PUBLIC_PRICE_RE.test(careerCounselingPrerenderHtml), false);
-assert.equal(/농협|국민은행|우리은행|신한은행|\d{2,3}-\d{2}-\d{6}/.test(careerCounselingPrerenderHtml), false);
-
-const shell = `<!doctype html><html><head>
-<title>old</title>
-<meta name="description" content="old" />
-<link rel="canonical" href="https://sehyunt.re.kr/" />
-<script type="application/ld+json">{"@type":"WebSite"}</script>
-<script type="module" src="/assets/index.js"></script>
-</head><body>
-<div id="root"><div>home</div></div>
-</body></html>`;
-
-const applied = applyCareerCounselingSpaShell(shell);
-assert.equal(applied.includes(CAREER_COUNSELING_TITLE), true);
-assert.equal(applied.includes(CAREER_COUNSELING_CANONICAL), true);
-assert.equal(applied.includes('진로 컨설팅'), true);
-assert.equal(applied.includes('온라인 진로·선택과목 상담'), false);
-assert.equal(applied.includes('<div>home</div>'), false);
-assert.equal(PUBLIC_PRICE_RE.test(applied), false);
-assert.equal(applied.includes('top-auth'), true);
-assert.equal(applied.includes('로그인'), true);
-
-const withHeroPreload = applyCareerCounselingSpaShell(shell.replace(
-  '</head>',
-  '<link rel="preload" as="image" type="image/webp" href="/IMG_1441-800.webp" fetchpriority="high" />\n</head>',
-));
-assert.equal(withHeroPreload.includes('IMG_1441'), false);
-assert.equal(withHeroPreload.includes('pretendard-dynamic-subset.min.css'), true);
-
-const withFbPreload = applyCareerCounselingSpaShell(shell.replace(
-  '</head>',
-  [
-    '<link rel="modulepreload" crossorigin href="/assets/site-test.js">',
-    '<link rel="modulepreload" crossorigin href="/assets/fb-app-test.js">',
-    '<link rel="modulepreload" crossorigin href="/assets/fb-firestore-test.js">',
-    '</head>',
-  ].join('\n'),
-));
-assert.equal(withFbPreload.includes('fb-app-test.js'), false);
-assert.equal(withFbPreload.includes('fb-firestore-test.js'), false);
-assert.equal(withFbPreload.includes('/assets/site-test.js'), true);
+assert.equal(COST_GUIDE.includes('10만 원'), true);
+assert.equal(KEYWORD_LINKS.some((link) => link.slug === CAREER_COUNSELING_SLUG), false);
 
 for (const page of KEYWORD_PAGES) {
   const html = keywordPageHtml(page);
-  assert.equal(html.includes('>진로 컨설팅<'), true, `${page.slug} top nav missing renamed label`);
+  assert.equal(JINRO_HREF_RE.test(html), false, `${page.slug} still links to /jinro-counseling/`);
   assert.equal(html.includes('>비수도권 진로 상담<'), false, `${page.slug} still uses the old nav label`);
   assert.equal(html.includes('>협업 문의<'), true, `${page.slug} top nav missing collab inquiry`);
   assert.equal(html.includes('href="https://booking.kakao.com/short/s-yFjEtAaK"'), true);
@@ -122,6 +69,9 @@ for (const page of KEYWORD_PAGES) {
   assert.equal(html.includes('sehyun@sehyunt.re.kr'), true, `${page.slug} is missing the public contact email`);
   assert.equal(html.includes('consultantsyssam@gmail.com'), false, `${page.slug} still has the old contact email`);
 }
+
+const linksHtml = linksPageHtml();
+assert.equal(JINRO_HREF_RE.test(linksHtml), false, '/links still links to /jinro-counseling/');
 
 const saenggibuHtml = keywordPageHtml(KEYWORD_PAGES.find((page) => page.slug === 'saenggibu-consulting')!);
 const howIdx = saenggibuHtml.indexOf('생기부 컨설팅은 어떻게 진행되나요?');
@@ -327,48 +277,47 @@ assert.equal(footerSrc.includes('학종 질문·정보방 들어가기'), true);
 assert.equal(footerSrc.includes('SITE.kakaoOpenChatUrl'), true);
 assert.equal(footerSrc.includes('target="_blank"'), true);
 assert.equal(footerSrc.includes('rel="noopener noreferrer"'), true);
+assert.equal(JINRO_HREF_RE.test(footerSrc), false, 'footer still links to /jinro-counseling/');
 const prerenderHomeSrc = fs.readFileSync(path.join(root, 'scripts/inject-prerendered-content.ts'), 'utf-8');
 const prerenderFooter = prerenderHomeSrc.slice(prerenderHomeSrc.lastIndexOf('<footer'));
 assert.equal(prerenderFooter.includes('학종 질문·정보방 들어가기'), true);
 assert.equal(prerenderFooter.includes('SITE.kakaoOpenChatUrl'), true);
 assert.equal(prerenderFooter.includes('target="_blank" rel="noopener noreferrer"'), true);
+assert.equal(JINRO_HREF_RE.test(prerenderHomeSrc), false, 'home prerender still links to /jinro-counseling/');
 assert.equal(siteSrc.includes("adminEmail: 'ahrah0365@gmail.com'"), true);
 assert.equal(indexHtml.includes('sehyun@sehyunt.re.kr'), true);
-assert.equal(careerCounselingPrerenderHtml.includes('sehyun@sehyunt.re.kr'), true);
-assert.equal(careerCounselingPrerenderHtml.includes('consultantsyssam@gmail.com'), false);
 assert.equal(indexHtml.includes('consultantsyssam@gmail.com'), false);
 assert.equal(siteSrc.includes('consultantsyssam@gmail.com'), false);
+assert.equal(indexHtml.includes('/jinro-counseling/'), false);
 
-const ccCss = fs.readFileSync(path.join(root, 'src/pages/career-counseling.css'), 'utf-8');
-assert.equal(ccCss.includes('@import'), false);
-assert.equal(ccCss.includes('contain: paint'), true);
-
-const counselingHtmlSrc = fs.readFileSync(path.join(root, 'jinro-counseling/index.html'), 'utf-8');
-assert.equal(counselingHtmlSrc.includes('IMG_1441'), false);
-assert.equal(counselingHtmlSrc.includes('Noto+Sans+KR'), false);
-assert.equal(counselingHtmlSrc.includes('counseling-main.tsx'), true);
-assert.equal(counselingHtmlSrc.includes('pretendard-dynamic-subset.min.css'), true);
-assert.equal(counselingHtmlSrc.includes('진로 컨설팅 (중1~고1 온라인) | 입시는세연쌤'), true);
-assert.equal(counselingHtmlSrc.includes('중3~고1'), false);
-assert.equal(counselingHtmlSrc.includes('중1~고1 진로 컨설팅.'), true);
-assert.equal(counselingHtmlSrc.includes('"name":"진로 컨설팅"'), true);
-assert.equal(counselingHtmlSrc.includes('온라인 진로·선택과목 상담'), false);
-assert.equal(counselingHtmlSrc.includes('40분'), false);
-assert.equal(counselingHtmlSrc.includes('비수도권'), false);
-
-const counselingMain = fs.readFileSync(path.join(root, 'src/counseling-main.tsx'), 'utf-8');
-assert.equal(counselingMain.includes('CareerCounselingPage'), true);
-assert.equal(counselingMain.includes('./App'), false);
-assert.equal(counselingMain.includes('hydrateRoot'), false);
-assert.equal(counselingMain.includes('createRoot'), true);
-
-const authGateSrc = fs.readFileSync(path.join(root, 'src/pages/CareerCounselingAuthGate.tsx'), 'utf-8');
-assert.equal(authGateSrc.includes("from '../components/AuthModal'"), true);
-assert.equal(authGateSrc.includes("import '../index.css'"), true);
+const counselingHtmlSrc = fs.readFileSync(path.join(root, 'public/jinro-counseling/index.html'), 'utf-8');
+assert.equal(counselingHtmlSrc.includes('noindex'), true);
+assert.equal(counselingHtmlSrc.includes("location.replace('/')"), true);
+assert.equal(counselingHtmlSrc.includes('http-equiv="refresh"'), true);
+assert.equal(counselingHtmlSrc.includes('counseling-main.tsx'), false);
+assert.equal(counselingHtmlSrc.includes('진로 컨설팅 (중1~고1 온라인)'), false);
+assert.equal(fs.existsSync(path.join(root, 'src/counseling-main.tsx')), false);
+assert.equal(fs.existsSync(path.join(root, 'src/pages/CareerCounselingPage.tsx')), false);
+assert.equal(fs.existsSync(path.join(root, 'src/pages/CareerCounselingAuthGate.tsx')), false);
+assert.equal(fs.existsSync(path.join(root, 'scripts/career-counseling-prerender.ts')), false);
 
 const mainSrc = fs.readFileSync(path.join(root, 'src/main.tsx'), 'utf-8');
 assert.equal(mainSrc.includes('CareerCounselingPage'), false);
 assert.equal(mainSrc.includes("import App from './App.tsx'"), true);
+assert.equal(mainSrc.includes('isCareerCounselingPath'), true);
+assert.equal(mainSrc.includes("window.location.replace('/')"), true);
+const notFoundSrc = fs.readFileSync(path.join(root, 'public/404.html'), 'utf-8');
+assert.equal(notFoundSrc.includes("path === '/jinro-counseling'"), true);
+assert.equal(notFoundSrc.includes("window.location.replace('/')"), true);
+
+const viteSrc = fs.readFileSync(path.join(root, 'vite.config.ts'), 'utf-8');
+assert.equal(viteSrc.includes('jinro-counseling/index.html'), false);
+assert.equal(viteSrc.includes('counseling:'), false);
+
+const generateStaticSrc = fs.readFileSync(path.join(root, 'scripts/generate-static-pages.ts'), 'utf-8');
+assert.equal(generateStaticSrc.includes('CAREER_COUNSELING_REDIRECT_HTML'), true);
+assert.equal(generateStaticSrc.includes('CAREER_COUNSELING_CANONICAL'), false);
+assert.equal(generateStaticSrc.includes('buildCareerCounselingPrerenderHtml'), false);
 
 const sessionSrc = fs.readFileSync(path.join(root, 'src/lib/careerCounselingSession.ts'), 'utf-8');
 assert.equal(sessionSrc.includes("import('firebase/firestore')"), false);
@@ -393,7 +342,6 @@ assert.equal(notifySrc.includes('_replyto'), false);
 assert.equal(notifySrc.includes('_honey'), true);
 assert.equal(sessionSrc.includes('consultantsyssam@gmail.com'), false);
 assert.equal(fs.readFileSync(path.join(root, 'src/lib/careerCounseling.ts'), 'utf-8').includes('consultantsyssam@gmail.com'), false);
-assert.equal(fs.readFileSync(path.join(root, 'scripts/career-counseling-prerender.ts'), 'utf-8').includes('careerCounselingNotify'), false);
 
 assert.equal(FORMSUBMIT_ALIAS, '98ced276c2a162b675682e1867a91498');
 assert.equal(isFormSubmitAliasReady(), true);
@@ -495,7 +443,9 @@ for (const name of ['doc', 'getDoc', 'addDoc', 'collection', 'serverTimestamp', 
   assert.equal(firestoreApiSrc.includes(name), true, `firestoreApi missing ${name}`);
 }
 
-assert.match(appSrc, /\['진로 컨설팅 신청', '\/jinro-counseling\/'\],\s*\['모의면접 신청', '\/mock-interview\/'\]/);
+assert.match(appSrc, /\['모의면접 신청', '\/mock-interview\/'\]/);
+assert.equal(appSrc.includes('진로 컨설팅 신청'), false);
+assert.equal(JINRO_HREF_RE.test(appSrc), false, 'App.tsx still links to /jinro-counseling/');
 assert.equal(appSrc.includes('협업 문의'), true);
 assert.equal(appSrc.includes('SITE.collabInquiryUrl'), true);
 assert.equal(appSrc.includes('rel="noopener"'), true);
@@ -504,6 +454,8 @@ assert.equal(siteSrcForCollab.includes("collabInquiryUrl: 'https://booking.kakao
 const adminSrc = fs.readFileSync(path.join(root, 'src/components/AdminDashboard.tsx'), 'utf-8');
 assert.equal(adminSrc.includes('메일 실패'), true);
 assert.equal(adminSrc.includes('notifyFailed'), true);
+assert.equal(adminSrc.includes('진로 컨설팅 신청'), true);
+assert.equal(adminSrc.includes('CAREER_COUNSELING_COLLECTION'), true);
 const careerCopy = fs.readFileSync(path.join(root, 'src/lib/careerCounseling.ts'), 'utf-8');
 assert.equal(careerCopy.includes('중3~고1'), false);
 assert.equal(careerCopy.includes('중1~고1'), true);
@@ -519,14 +471,13 @@ assert.equal(heroGallerySrc.includes('index + depth'), false);
 assert.match(indexCss, /\.hero-portrait-card\.is-back-1 \{[^}]*translate3d\(\s*[0-9.]+rem/);
 assert.match(indexCss, /\.hero-portrait-card\.is-back-2 \{[^}]*translate3d\(\s*-[0-9.]+rem/);
 
-const ccPageSrc = fs.readFileSync(path.join(root, 'src/pages/CareerCounselingPage.tsx'), 'utf-8');
-assert.equal(ccPageSrc.includes("from 'motion/react'"), false);
-assert.equal(ccPageSrc.includes("from '../components/AuthModal'"), false);
-assert.equal(ccPageSrc.includes("from '../lib/firebase'"), false);
-assert.equal(ccPageSrc.includes('CareerCounselingAuthGate'), true);
-assert.equal(ccPageSrc.includes('eligibilityConfirmed'), false);
-assert.equal(ccPageSrc.includes('59.5'), false);
-assert.equal(ccPageSrc.includes('40분'), false);
+const llmsPath = path.join(root, 'public/llms.txt');
+if (fs.existsSync(llmsPath)) {
+  assert.equal(fs.readFileSync(llmsPath, 'utf-8').includes('/jinro-counseling'), false);
+}
+const seoPagesSrc = fs.readFileSync(path.join(root, 'scripts/seo-pages.ts'), 'utf-8');
+assert.equal(seoPagesSrc.includes("slug: 'jinro-counseling'"), false);
+assert.equal(seoPagesSrc.includes('href="/jinro-counseling/"'), false);
 
 const deployYml = fs.readFileSync(path.join(root, '.github/workflows/deploy.yml'), 'utf-8');
 assert.equal(deployYml.includes("cron: '17 18 * * *'"), true);

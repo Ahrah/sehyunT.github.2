@@ -24,18 +24,9 @@ export default defineConfig(({mode}) => {
       hmr: process.env.DISABLE_HMR !== 'true',
     },
     build: {
-      modulePreload: {
-        resolveDependencies(filename, deps, { hostId, hostType }) {
-          if (hostType === 'html' && /jinro-counseling/.test(`${filename}\0${hostId}`)) {
-            return deps.filter((dep) => !/(^|\/)fb-(app|auth|firestore|storage)-/.test(dep));
-          }
-          return deps;
-        },
-      },
       rollupOptions: {
         input: {
           main: path.resolve(__dirname, 'index.html'),
-          counseling: path.resolve(__dirname, 'jinro-counseling/index.html'),
           mockInterview: path.resolve(__dirname, 'mock-interview/index.html'),
           ebooks: path.resolve(__dirname, 'ebooks/index.html'),
         },
